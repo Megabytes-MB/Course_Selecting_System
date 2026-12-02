@@ -44,7 +44,7 @@ A 的 `EnrollmentService`、`GradeService` 负责选课、退课和成绩写入�
 
 B 维护 Maven 工程、`edu.project.Main` 和 `edu.project.common.DBUtil`。`DBUtil.getConnection()` 每次返回独立的、初始 `autoCommit=true` 的连接，由调用方关闭。C 的 DAO 接收连接并通过 `PreparedStatement` 绑定参数，事务的提交与回滚由服务层控制。
 
-C 后续交付 `edu.project.teaching.TeachingMenu`，公开实例方法 `public void run(Scanner scanner)`。建议由 B 的 `Main` 调用 `new TeachingMenu().run(scanner)`，由 C 在模块内使用公共 `DBUtil.getConnection()`。无参构造方式供 B、C 审核。唯一的 `Scanner` 由 `Main` 创建和关闭，教学子菜单返回时将控制权交还主菜单。
+C 已提供 `edu.project.teaching.TeachingMenu` 的公共无参构造器和实例方法 `public void run(Scanner scanner)`。B 的 `Main` 按该类名反射创建菜单并调用 `run`，等价于 `new TeachingMenu().run(scanner)`。C 的服务使用公共 `DBUtil.getConnection()`。唯一的 `Scanner` 由 `Main` 创建和关闭。C11 已在正式入口验证三个菜单共享输入并能返回主菜单。[联调记录](../docs/member-c/04_测试报告.md)
 
 ## 交接确认
 
@@ -54,4 +54,4 @@ C 后续交付 `edu.project.teaching.TeachingMenu`，公开实例方法 `public 
 | B | 教师与课程编号及外键类型、连接生命周期、主菜单调用方式 | 待确认 |
 | C | 两张表的最小结构、种子与脚本顺序、容量事务和统计口径 | 待确认 |
 
-正式确认由各成员在 PR 审核或共享基线中留痕。后续联调时，A 与 C 验证最后一个名额和并发缩容，B 与 C 验证 JDK 17 下从主菜单进入教学菜单并返回。[项目进度记录](../docs/项目进度记录.md)
+正式确认由各成员在 PR 审核或共享基线中留痕。2026-12-02 的技术验证已覆盖最后一个名额、选课与缩容竞争和 JDK 17 正式主菜单接入，各成员可查阅实测结果后确认。[项目进度记录](../docs/项目进度记录.md)

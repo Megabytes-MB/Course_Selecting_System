@@ -1,0 +1,93 @@
+留档说明：本机工作区与用户目录前缀已替换，命令输出及测试结果如下。
+版本 088a508
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: D:\tools_setting\apache-maven-3.9.16
+Java version: 17.0.21.1, vendor: Microsoft, runtime: <工作区>\build\c-validation\jdk\jdk-17.0.21.1+2
+Default locale: zh_CN, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ----------------< edu.project:course-selection-system >-----------------
+[INFO] Building course-selection-system 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.4.0:resources (default-resources) @ course-selection-system ---
+[INFO] skip non existing resourceDirectory <工作区>\build\c-validation\fresh\app\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ course-selection-system ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 31 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ course-selection-system ---
+[INFO] skip non existing resourceDirectory <工作区>\build\c-validation\fresh\app\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ course-selection-system ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ course-selection-system ---
+[INFO] No tests to run.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ course-selection-system ---
+[INFO] Building jar: <工作区>\build\c-validation\fresh\app\target\course-selection-system-1.0-SNAPSHOT.jar
+[INFO]
+[INFO] --- dependency:3.7.1:copy-dependencies (runtime-libraries) @ course-selection-system ---
+[INFO] Copying artifact 'com.mysql:mysql-connector-j:jar:9.7.0:compile' (<用户目录>\.m2\repository\com\mysql\mysql-connector-j\9.7.0\mysql-connector-j-9.7.0.jar) to <工作区>\build\c-validation\fresh\app\target\dependency\mysql-connector-j-9.7.0.jar
+[INFO] Copying artifact 'com.google.protobuf:protobuf-java:jar:4.31.1:compile' (<用户目录>\.m2\repository\com\google\protobuf\protobuf-java\4.31.1\protobuf-java-4.31.1.jar) to <工作区>\build\c-validation\fresh\app\target\dependency\protobuf-java-4.31.1.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.053 s
+[INFO] Finished at: 2026-12-02T08:21:05+08:00
+[INFO] ------------------------------------------------------------------------
+实际环境：MySQL 8.4.8 | JDBC mysql-connector-j-9.7.0 (Revision: 0aade1f13bcc98faf7dda5c02e782481eb291f62) | Java 17.0.21.1
+6 张核心表各 10 行，教学班 2001–2010 初始容量均至少为 3。
+PASS C01 正式六表建库及初始化
+阈值 1 的教学班 = [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2010]
+学期 1301 / 课程 1201：2 人次、已评分 2、均分 75.00、及格率 50.00%
+PASS C02 文件中的三条查询
+useAffectedRows=true：原值 JDBC 更新计数为 0；学期和教学班服务均识别存在行，拒绝缺失行。
+PASS C03 学期/教学班 CRUD 与日期边界
+PASS C04 外键与历史选课保护
+PASS C05 名单与人数阈值
+PASS C06 空成绩、零分、及格线及跨班汇总
+PASS C07 缩容等于人数、低于人数及非正容量
+提交前已观察到容量 4，回滚后独立连接读回 3。
+PASS C08 写入后、提交前异常回滚
+选课(1010)=true，选课(1009)=false，最终人数/容量=2/2。
+PASS C09 两位学生竞争最后一席
+选课(1010)=false，缩容至1=true，最终人数/容量=1/1。
+PASS C10 选课与缩容竞争
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+
+学生模块 1添加 2按ID查询 3按专业查询 4修改 5删除 6选课 7退课 8成绩录入/修改 9选课明细 10成绩单 0返回
+学生ID：Student[id=1002, studentNo=20260002, name=陈雨, major=计算机科学与技术]
+
+学生模块 1添加 2按ID查询 3按专业查询 4修改 5删除 6选课 7退课 8成绩录入/修改 9选课明细 10成绩单 0返回
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+
+教师课程模块 1添加教师 2查询教师 3教师列表 4修改教师 5删除教师
+6添加课程 7查询课程 8课程列表 9修改课程 10删除课程 11按学分查询 12教师教学班 13按学期查询课程 0返回
+课程ID：Course[id=1201, courseCode=CS001, name=数据库系统, credits=4.0]
+
+教师课程模块 1添加教师 2查询教师 3教师列表 4修改教师 5删除教师
+6添加课程 7查询课程 8课程列表 9修改课程 10删除课程 11按学分查询 12教师教学班 13按学期查询课程 0返回
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+
+学期与教学班
+1 新增学期  2 查询学期  3 学期列表  4 修改学期  5 删除学期
+6 新增教学班  7 查询教学班  8 教学班列表  9 修改教学班资料  10 删除教学班
+11 调整容量  12 按人数筛班  13 班级名单  14 学期课程统计  0 返回
+教学班 ID：学号=20260001  姓名=林晨  成绩=90.50
+
+学期与教学班
+1 新增学期  2 查询学期  3 学期列表  4 修改学期  5 删除学期
+6 新增教学班  7 查询教学班  8 教学班列表  9 修改教学班资料  10 删除教学班
+11 调整容量  12 按人数筛班  13 班级名单  14 学期课程统计  0 返回
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+PASS C11 正式 Main 进入三个子菜单，共享输入后返回
+RESULT 11 / 11 passed
