@@ -1,0 +1,12 @@
+PASS exact text=实时中文乙 codepoints=U+5B9E U+65F6 U+4E2D U+6587 U+4E59
+PASS exact text=计算机科学与技术 codepoints=U+8BA1 U+7B97 U+673A U+79D1 U+5B66 U+4E0E U+6280 U+672F
+studentId=1013 studentNo=Smx5fv225
+id=3012
+student_no=Smx5fv225
+name=实时中文乙
+class_code=WR-01
+name=学术写作
+credits=1.0
+status=ENROLLED
+score=92.75
+PASS independent committed transcript

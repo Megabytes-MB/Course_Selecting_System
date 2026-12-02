@@ -8,7 +8,7 @@
 - StudentDAO完整CRUD；EnrollmentDAO选课持久化、选课明细和成绩单查询。
 - EnrollmentService选退课事务；GradeService成绩录入/修改；StudentMenu命令行菜单。
 - 需求、E-R图、关系模式、函数依赖和3NF分析、测试用例、AI辅助过程记录。
-- 可复现Java 17编译和14组自动检查；H2补充检查与真实MySQL验证明确区分。
+- 可复现Java 17编译和18组自动检查；H2补充检查与真实MySQL验证明确区分。
 
 ## 快速验证
 
@@ -68,3 +68,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\member-a\run-che
 验证：Windows PowerShell 5.1启动修复后的脚本，经UTF-8重定向输入新增“中文测试/输入输出验证”，按专业查询后，再由独立JDBC读回逐字比对，两字段均准确。临时验证记录已清理，用户ID1013保持原样；完整输出见evidence/member-a/chinese-input-roundtrip-20261120.log。H2的14组回归检查再次通过，A02新增替换字符拒绝断言。实际键盘输入仍请用户重启菜单后确认。
 
 处理已有错误记录：关闭旧菜单，用修复后的脚本重新启动，选择4，输入ID1013、原学号及正确姓名和专业；已变为U+FFFD的原始内容无法从数据库自动还原。
+
+## 2026年12月2日边界修复
+
+同值学生资料保存和重复成绩保存已兼容useAffectedRows=true；学生三列非空白CHECK覆盖制表符等空白。H2完整18/18、真实MySQL8.0.46专项5/5通过，详见[修复与C交接记录](07_PR3边界修复记录.md)。Boundary模式在已有专用测试库回归并保留数据；新DDL没有自动升级现有student表。

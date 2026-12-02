@@ -1,0 +1,4 @@
+实际环境：MySQL 8.0.46 | Java 21.0.10 | schema=member_a_test_20261120
+Exception in thread "main" java.lang.IllegalStateException: BLOCKED 正式六表不齐；实际=[course, enrollment, student, teaching_class]。未执行任何写入。
+	at FormalMenuAcceptance.guard(FormalMenuAcceptance.java:57)
+	at FormalMenuAcceptance.main(FormalMenuAcceptance.java:68)
