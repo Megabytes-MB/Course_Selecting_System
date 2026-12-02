@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('H2','MySQL','Menu')][string]$Mode = 'H2',
+    [ValidateSet('H2','MySQL','Menu','Boundary')][string]$Mode = 'H2',
     [string]$ConfigPath,
     [string]$DriverJar
 )
@@ -28,9 +28,10 @@ if ($Mode -eq 'Menu') {
     $runArgs += @('edu.project.student.StandaloneLauncher',(Resolve-Path -LiteralPath $ConfigPath).Path)
     & java @runArgs
 } else {
-    $runArgs += @('edu.project.student.ModuleChecks',$projectRoot)
-    if ($Mode -eq 'MySQL') {
-        if (-not $ConfigPath) { throw 'MySQL模式需要-ConfigPath，目标为独立空测试库member_a_test_开头' }
+    $checkClass = if ($Mode -eq 'Boundary') { 'edu.project.student.BoundaryChecks' } else { 'edu.project.student.ModuleChecks' }
+    $runArgs += @($checkClass,$projectRoot)
+    if ($Mode -in @('MySQL','Boundary')) {
+        if (-not $ConfigPath) { throw 'MySQL/Boundary模式需要-ConfigPath；MySQL需空库，Boundary需已有member_a_test_测试库' }
         $runArgs += (Resolve-Path -LiteralPath $ConfigPath).Path
     }
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'

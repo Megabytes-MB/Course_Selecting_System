@@ -45,10 +45,17 @@ public final class StudentDAO {
     }
 
     public boolean update(Connection c, long id, String number, String name, String major) throws SQLException {
+        String cleanNumber = text(number,20,"学号");
+        String cleanName = text(name,50,"姓名");
+        String cleanMajor = text(major,100,"专业");
         try (PreparedStatement p = c.prepareStatement("UPDATE student SET student_no=?,name=?,major=? WHERE id=?")) {
-            p.setString(1,text(number,20,"学号")); p.setString(2,text(name,50,"姓名"));
-            p.setString(3,text(major,100,"专业")); p.setLong(4,id);
-            return p.executeUpdate() == 1;
+            p.setString(1,cleanNumber); p.setString(2,cleanName);
+            p.setString(3,cleanMajor); p.setLong(4,id);
+            int affected = p.executeUpdate();
+            if (affected == 1) return true;
+            if (affected != 0) throw new SQLException("修改学生影响行数异常：" + affected);
+            // useAffectedRows=true returns zero for an existing row saved without changes.
+            return findById(c,id).filter(new Student(id,cleanNumber,cleanName,cleanMajor)::equals).isPresent();
         }
     }
 

@@ -14,6 +14,7 @@ import java.util.concurrent.*;
 public final class ModuleChecks {
     private static ConnectionProvider provider;
     private static boolean mysql;
+    private static ConnectionProvider affectedRowsProvider;
     private static Path root;
     private static int passed;
     private static final StudentDAO students = new StudentDAO();
@@ -30,9 +31,16 @@ public final class ModuleChecks {
             if (!url.matches("jdbc:mysql://[^/]+/member_a_test_[A-Za-z0-9_]+(?:\\?.*)?"))
                 throw new IllegalArgumentException("URL必须指向member_a_test_开头的独立空测试库");
             provider = () -> DriverManager.getConnection(url,config.getProperty("user"),config.getProperty("password"));
+            String[] parts = url.split("\\?",2);
+            String options = parts.length == 1 ? "" : Arrays.stream(parts[1].split("&"))
+                .filter(value -> !value.isBlank() && !value.toLowerCase(Locale.ROOT).startsWith("useaffectedrows="))
+                .collect(java.util.stream.Collectors.joining("&"));
+            String affectedUrl = parts[0] + "?useAffectedRows=true" + (options.isEmpty() ? "" : "&" + options);
+            affectedRowsProvider = () -> DriverManager.getConnection(affectedUrl,config.getProperty("user"),config.getProperty("password"));
         } else {
             String url = "jdbc:h2:mem:member_a_checks;MODE=MySQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000";
             provider = () -> DriverManager.getConnection(url,"sa","");
+            affectedRowsProvider = provider;
         }
         // Keep the DDL session alive: H2 2.4.240 CHECK IN evaluation retained its session.
         Connection keeper = provider.open();
@@ -191,8 +199,47 @@ public final class ModuleChecks {
             Scanner input = new Scanner("2\nnot-a-number\n2\n99999\n0\nremaining\n");
             new StudentMenu(provider).run(input); eq("remaining",input.nextLine()); input.close();
         });
+        run("A15 unchanged student update, normalization and missing row", () -> {
+            try (Connection c = affectedRowsProvider.open()) {
+                var student = students.findById(c,1001).orElseThrow();
+                if (mysql) {
+                    try (Statement p = c.createStatement()) { eq(0,p.executeUpdate("UPDATE student SET name=name WHERE id=1001")); }
+                }
+                yes(students.update(c,1001,student.studentNo(),student.name(),student.major()));
+                yes(students.update(c,1001," " + student.studentNo() + " "," " + student.name() + " "," " + student.major() + " "));
+                yes(!students.update(c,-1,"MISSING","不存在","专业"));
+                eq(student,students.findById(c,1001).orElseThrow());
+            }
+        });
+        run("A16 unchanged score accepts equivalent decimal values", () -> {
+            GradeService grades = new GradeService(affectedRowsProvider);
+            grades.record(1001,2001,new BigDecimal("90.50"));
+            grades.record(1001,2001,new BigDecimal("90.5000"));
+            grades.record(1001,2001,new BigDecimal("91.25"));
+            grades.record(1001,2001,new BigDecimal("91.25"));
+            try (Connection c = provider.open()) { eq(0,enrollments.find(c,1001,2001).orElseThrow().score().compareTo(new BigDecimal("91.25"))); }
+        });
+        run("A17 database rejects whitespace in every student text column", () -> {
+            for (String column : List.of("student_no","name","major")) {
+                for (String blank : List.of(" ","\t","\n","\r\n"," \t\n ","\u3000")) {
+                    try (Connection c = provider.open(); PreparedStatement p = c.prepareStatement("UPDATE student SET " + column + "=? WHERE id=1001")) {
+                        p.setString(1,blank);
+                        rejects(SQLException.class, () -> p.executeUpdate());
+                    }
+                }
+            }
+            try (Connection c = provider.open()) { eq("林晨",students.findById(c,1001).orElseThrow().name()); }
+        });
+        run("A18 no-op score handling still rejects missing or withdrawn rows", () -> {
+            try (Connection c = affectedRowsProvider.open()) {
+                rejects(SQLException.class, () -> enrollments.setScore(c,-1,BigDecimal.TEN));
+                rejects(SQLException.class, () -> enrollments.setScore(c,3009,BigDecimal.TEN));
+                var row = enrollments.find(c,1008,2009).orElseThrow();
+                eq("WITHDRAWN",row.status()); yes(row.score() == null);
+            }
+        });
         keeper.close();
-        System.out.println("RESULT: " + passed + " / 14 passed; backend=" + (mysql ? "MySQL" : "H2 (supplement only)"));
+        System.out.println("RESULT: " + passed + " / 18 passed; backend=" + (mysql ? "MySQL" : "H2 (supplement only)"));
     }
     private static void run(String name, Check test) throws Exception {
         reset(); test.run(); passed++; System.out.println("PASS " + name);
@@ -211,7 +258,8 @@ public final class ModuleChecks {
     private static void script(Connection c, String path) throws Exception {
         String sql = Files.readString(root.resolve(path)).replaceAll("(?m)^\\s*--[^\\r\\n]*", "");
         if (!mysql) sql = sql.replace("CHARACTER SET ascii COLLATE ascii_bin", "")
-            .replace("ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", "");
+            .replace("ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", "")
+            .replace("[^[:space:]]", "(?U)\\S");
         try (Statement s = c.createStatement()) {
             for (String part : sql.split(";")) if (!part.isBlank()) s.execute(part);
         }
