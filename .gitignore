@@ -17,3 +17,6 @@
 *.tmp
 Thumbs.db
 .DS_Store
+
+# Local browser automation sessions
+.playwright-cli/

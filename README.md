@@ -2,18 +2,18 @@
 
 《数据库系统》课程大作业，使用 Java、JDBC 和 MySQL，实现学生、课程、教学班、选课与成绩管理。项目按业务模块由三名成员协作完成，并保留数据库设计、SQL、测试证据和 AI 辅助过程材料。
 
-**当前分支为 `member-a/student-enrollment`，已提供成员 A 的学生与选课成绩模块，可通过独立入口编译、测试和演示。** B、C 的正式模块及公共 Maven 工程尚未集成，完整系统仍需联合验证。
+**成员 A 的学生与选课成绩模块已通过 PR #1 合入 `main`，可通过独立入口编译、测试和演示。** B、C 的正式模块及公共 Maven 工程尚未集成，完整系统仍需联合验证。
 
 ## 分支与协作
 
 | 分支 | 用途 |
 |---|---|
-| `main` | 默认分支；最近获取的版本有占位 README，后续通过 PR 集成各模块 |
+| `main` | 默认分支；已合入 A 模块，B/C 正式模块待后续 PR 集成 |
 | `member-a/student-enrollment` | 成员 A：学生、选课与成绩 |
 | `member-b/teacher-course` | 计划由成员 B 使用：教师、课程与公共 Java 工程 |
 | `member-c/semester-teaching` | 计划由成员 C 使用：学期、教学班与数据库集成 |
 
-本 README 位于 A 分支。B、C 分支名称为分工约定，不代表对应分支或模块已经创建。各成员在自己的分支开发，通过 Pull Request 审核后合入 `main`。
+本 README 随 A 模块维护。B、C 分支名称为分工约定，不代表对应分支或模块已经创建。各成员在自己的分支开发，通过 Pull Request 审核后合入 `main`。
 
 | 成员 | 核心表 | 业务与协作职责 |
 |---|---|---|
@@ -30,7 +30,7 @@
 - 成绩录入和修改；个人有效选课明细、已出成绩的个人成绩单。
 - 使用 `PreparedStatement` 执行参数化 SQL；事务内 DAO 复用同一连接。
 - 数据库主外键、唯一约束、`CHECK` 约束及查询索引。
-- 每张 A 核心表 10 条虚构初始化记录、4 条 SQL 查询、14 组自动检查。
+- 每张 A 核心表 10 条虚构初始化记录、4 条 SQL 查询、18 组自动检查。
 - 中文输入输出采用 UTF-8，拒绝保存包含无法解码替换字符的学生信息。
 
 当前命令行版本不含登录与角色权限鉴别，也未实现先修课、时间冲突检查或同课程不同教学班的排他选课。
@@ -103,7 +103,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\member-a\run-che
 也可在上述命令末尾增加 `-DriverJar 'C:\drivers\h2-2.4.240.jar'`，使用自行下载的驱动。成功时末尾显示：
 
 ```text
-RESULT: 14 / 14 passed; backend=H2 (supplement only)
+RESULT: 18 / 18 passed; backend=H2 (supplement only)
 ```
 
 H2 只提供补充验证。测试适配层移除 MySQL 专用的字符集和引擎声明，因此不能用 H2 结果代替真实 MySQL 验证。
@@ -172,7 +172,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\member-a\run-che
 成功时末尾显示：
 
 ```text
-RESULT: 14 / 14 passed; backend=MySQL
+RESULT: 18 / 18 passed; backend=MySQL
 ```
 
 测试结束后保留演示数据。再次运行整套 MySQL 检查需要新的独立空库；已经初始化的库可直接用于下一节的菜单演示。日志保存在 `evidence/member-a/`。
@@ -224,13 +224,18 @@ new StudentMenu(DBUtil::getConnection).run(scanner);
 
 ## 验证记录与设计材料
 
-截至已保存的 2026 年 11 月 20 日验证记录：
+已有验证记录（具体环境与日期分开记录）：
 
 - MySQL 8.0.45、Connector/J 9.7.0：14 组自动检查通过，覆盖 CRUD、唯一与外键约束、成绩边界、重复和满员拒绝、退课重选、回滚及最后名额并发竞争。
-- Windows PowerShell 5.1：脚本解析与菜单启动通过；编码修复后 H2 的 14 组回归检查通过。
+- Windows PowerShell 5.1：脚本解析与菜单启动通过；2026 年 11 月 25 日 H2 的 14 组回归检查再次通过。
 - 中文输入验证：通过修复后启动器输入中文姓名和专业，写入后由独立 JDBC 查询逐字核对，结果一致。
 
 详细材料：
+
+- [A 的人工验收与操作清单](docs/member-a/06_成员A验收与操作清单.md)
+- [A 设计与验证报告 PDF](output/pdf/member-a/成员A设计与验证报告.pdf)
+- [E-R 图 PNG](docs/member-a/ER图.png)及 [SVG](docs/member-a/ER图.svg)
+- [代表性 AI 纠错案例](ai-records/member-a/代表性AI纠错案例.md)
 
 - [需求分析](docs/member-a/01_需求分析.md)
 - [概念设计与 E-R 图](docs/member-a/02_概念设计.md)及 [Mermaid 源码](docs/member-a/ER图.mmd)
@@ -266,3 +271,17 @@ new StudentMenu(DBUtil::getConnection).run(scanner);
 - 合并 B 的公共工程、C 的正式教学班模块，使用完整表结构进行联合测试。
 - 在目标 MySQL 8.4 LTS 环境复验，并补充容量调整与选课并发检查。
 - 完善真实运行截图、最终 PDF 和学生审核后的 AI 辅助评价。
+
+## A模块边界修复补充
+
+2026年12月2日修复useAffectedRows=true下的学生原值保存和重复录分，并完善学生非空白CHECK。新增Boundary模式对已有专用库执行保留数据的专项回归，详见[修复、验证及C交接说明](docs/member-a/07_PR3边界修复记录.md)。完整18组当前已验证H2，真实MySQL8.0.46专项为5组；历史MySQL14组不自动升级为18组通过记录。
+
+## 正式六表菜单与截图补验
+
+2026年12月2日，用户在另一个对话完成正式C分支36ba5ab上的A/B菜单补验：27项自动检查通过，8张实时截图已保存，本人经浏览器实时页键入的中文与独立JDBC读回一致。实际环境是MySQL8.0.46、JDK21.0.10（Java17编译目标）；与MySQL8.4最终验收、Windows原生终端输入法验证分开记录。
+
+- [正式验收状态和证据范围](evidence/integration/正式菜单验收状态-20261202.md)
+- [A完整流程](docs/member-a/07_正式六表菜单验收.md)、[B的CRUD补验](docs/member-b/06_正式六表CRUD记录.md)
+- [8张截图与哈希清单](evidence/integration/screenshots/README.md)
+
+这些截图采用修复前36ba5ab的正常流程，不替代本次98c1269边界修复后的最终集成复验。A的11月25日报告PDF为阶段快照，当前结果以12月2日补充记录为准。

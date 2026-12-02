@@ -1,0 +1,3 @@
+PASS exact text=甲 codepoints=U+7532
+PASS exact text=软件工程 codepoints=U+8F6F U+4EF6 U+5DE5 U+7A0B
+studentId=1015 studentNo=Smx5fv225K

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1360" viewBox="0 0 1600 1360"><rect width="100%" height="100%" fill="white"/>
+<text x="65" y="65" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="40" fill="#202733">学生与选课成绩模块 E-R 逻辑片段</text>
+<text x="65" y="107" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#526170">学生与教学班的 M:N 联系通过 enrollment 转换为两条 1:N 联系</text>
+<rect x="65" y="175" width="570" height="283" fill="white" stroke="#4b5968" stroke-width="3"/><rect x="65" y="175" width="570" height="64" fill="#e9eff5" stroke="#4b5968"/>
+<text x="85" y="218" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="30" fill="#202733">STUDENT 学生（A）</text>
+<text x="85" y="280" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">id BIGINT  PK</text>
+<text x="85" y="326" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">student_no VARCHAR(20)  UK</text>
+<text x="85" y="372" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">name VARCHAR(50)</text>
+<text x="85" y="418" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">major VARCHAR(100)</text>
+<rect x="940" y="175" width="595" height="421" fill="white" stroke="#4b5968" stroke-width="3"/><rect x="940" y="175" width="595" height="64" fill="#e9eff5" stroke="#4b5968"/>
+<text x="960" y="218" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="30" fill="#202733">ENROLLMENT 选课（A）</text>
+<text x="960" y="280" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">id BIGINT  PK</text>
+<text x="960" y="326" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">student_id BIGINT  FK</text>
+<text x="960" y="372" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">teaching_class_id BIGINT  FK</text>
+<text x="960" y="418" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">status VARCHAR(10)</text>
+<text x="960" y="464" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">selected_at DATETIME(6)</text>
+<text x="960" y="510" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">withdrawn_at DATETIME(6) NULL</text>
+<text x="960" y="556" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">score DECIMAL(5,2) NULL</text>
+<rect x="940" y="865" width="595" height="329" fill="white" stroke="#4b5968" stroke-width="3"/><rect x="940" y="865" width="595" height="64" fill="#e9eff5" stroke="#4b5968"/>
+<text x="960" y="908" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="30" fill="#202733">TEACHING_CLASS 教学班（C）</text>
+<text x="960" y="970" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">id BIGINT  PK</text>
+<text x="960" y="1016" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">class_code VARCHAR(30)</text>
+<text x="960" y="1062" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">course_id BIGINT  FK</text>
+<text x="960" y="1108" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">semester_id BIGINT  FK</text>
+<text x="960" y="1154" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">capacity INT</text>
+<rect x="65" y="865" width="570" height="237" fill="white" stroke="#4b5968" stroke-width="3"/><rect x="65" y="865" width="570" height="64" fill="#e9eff5" stroke="#4b5968"/>
+<text x="85" y="908" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="30" fill="#202733">COURSE 课程（B）</text>
+<text x="85" y="970" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">id BIGINT  PK</text>
+<text x="85" y="1016" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">name VARCHAR(100)</text>
+<text x="85" y="1062" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">credits DECIMAL(4,1)</text>
+<polyline points="635,330 940,330" fill="none" stroke="#526170" stroke-width="4"/>
+<text x="655" y="314" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="28" fill="#202733">1</text>
+<text x="840" y="314" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="28" fill="#202733">0..N</text>
+<text x="705" y="378" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="26" fill="#202733">选课</text>
+<polyline points="1230,865 1230,596" fill="none" stroke="#526170" stroke-width="4"/>
+<text x="1250" y="834" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="28" fill="#202733">1</text>
+<text x="1250" y="688" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="28" fill="#202733">0..N</text>
+<polyline points="635,1010 940,1010" fill="none" stroke="#526170" stroke-width="4"/>
+<text x="655" y="993" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="28" fill="#202733">1</text>
+<text x="840" y="993" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="28" fill="#202733">0..N</text>
+<text x="705" y="1056" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="26" fill="#202733">开班</text>
+<text x="65" y="1275" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#202733">UK(student_id, teaching_class_id)；每条选课必须关联一个学生和一个教学班。</text>
+<text x="65" y="1317" font-family="SimHei,Microsoft YaHei,sans-serif" font-size="25" fill="#526170">B/C 仅显示与 A 接口相关字段；教师、学期及完整六表关系由集成图补全。</text>
+</svg>
