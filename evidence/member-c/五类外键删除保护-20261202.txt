@@ -1,0 +1,33 @@
+正式六表外键删除保护 · 2026-12-02
+源码版本：0c71609；建表与数据版本：088a508
+MySQL 8.4.8；独立临时实例，无 TCP；按顺序执行 database/create_tables.sql 与 database/insert_data.sql。
+复现：从相同种子的专用空库开始，每组先查询父表及子表行数、父记录和关联子记录，再执行列出的删除，最后用新连接复查。删除以显式事务执行，每次会话结束回滚。
+列序：父表总行数 | 指定父记录数 | 子表总行数 | 引用该父记录的子记录 ID（升序）。
+
+PASS  DELETE FROM student WHERE id=1001;
+  子表外键 enrollment.student_id，约束 fk_enrollment_student，DELETE_RULE=RESTRICT
+  删除前 10 | 1 | 10 | 3001,3002
+  ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`member_c_fk_test`.`enrollment`, CONSTRAINT `fk_enrollment_student` FOREIGN KEY (`student_id`) REFERENCES `student` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+  删除后 10 | 1 | 10 | 3001,3002
+PASS  DELETE FROM teacher WHERE id=1101;
+  子表外键 teaching_class.teacher_id，约束 fk_teaching_class_teacher，DELETE_RULE=RESTRICT
+  删除前 10 | 1 | 10 | 2001,2005
+  ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`member_c_fk_test`.`teaching_class`, CONSTRAINT `fk_teaching_class_teacher` FOREIGN KEY (`teacher_id`) REFERENCES `teacher` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+  删除后 10 | 1 | 10 | 2001,2005
+PASS  DELETE FROM course WHERE id=1201;
+  子表外键 teaching_class.course_id，约束 fk_teaching_class_course，DELETE_RULE=RESTRICT
+  删除前 10 | 1 | 10 | 2001,2005
+  ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`member_c_fk_test`.`teaching_class`, CONSTRAINT `fk_teaching_class_course` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+  删除后 10 | 1 | 10 | 2001,2005
+PASS  DELETE FROM semester WHERE id=1301;
+  子表外键 teaching_class.semester_id，约束 fk_teaching_class_semester，DELETE_RULE=RESTRICT
+  删除前 10 | 1 | 10 | 2001,2005
+  ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`member_c_fk_test`.`teaching_class`, CONSTRAINT `fk_teaching_class_semester` FOREIGN KEY (`semester_id`) REFERENCES `semester` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+  删除后 10 | 1 | 10 | 2001,2005
+PASS  DELETE FROM teaching_class WHERE id=2009;
+  子表外键 enrollment.teaching_class_id，约束 fk_enrollment_class，DELETE_RULE=RESTRICT
+  删除前 10 | 1 | 10 | 3009
+  ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`member_c_fk_test`.`enrollment`, CONSTRAINT `fk_enrollment_class` FOREIGN KEY (`teaching_class_id`) REFERENCES `teaching_class` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+  删除后 10 | 1 | 10 | 3009
+教学班 2009 的关联记录 3009 状态：WITHDRAWN；该历史记录仍保护教学班。
+RESULT 5 / 5 expected rejections; all parent and referencing rows preserved.
