@@ -3,7 +3,7 @@
 @page{size:A4;margin:0} *{box-sizing:border-box} body{margin:0;font-family:"Microsoft YaHei","SimSun",sans-serif;color:#202d35;background:#fff;font-size:10.2pt;line-height:1.64} .sheet{position:relative;width:210mm;height:297mm;padding:16mm 17mm 18mm;break-after:page}.sheet:last-child{break-after:auto} header{display:flex;justify-content:space-between;border-bottom:1px solid #bac9c9;padding-bottom:6px;color:#436267;font-size:9pt;letter-spacing:.06em}.foot{position:absolute;bottom:10mm;left:17mm;right:17mm;border-top:1px solid #c3d0d1;padding-top:5px;display:flex;justify-content:space-between;color:#455e65;font-size:8.5pt}h1,h2,h3,p{margin:0}h1{font-size:28pt;line-height:1.4;letter-spacing:.02em;color:#143f43;margin:11mm 0 2mm}h2{font-size:21pt;line-height:1.35;color:#163f43;margin:7mm 0 3.5mm}h3{font-size:13pt;color:#155957;margin:5mm 0 1.1mm}p{margin:1.5mm 0 2.3mm}table{border-collapse:collapse;width:100%;font-size:9.8pt;line-height:1.55;margin:2.2mm 0 3mm}td,th{text-align:left;vertical-align:top;padding:2.3mm 2.5mm;border-bottom:1px solid #d5dede}th{background:#e5efed;color:#194a4d;font-weight:bold}td:first-child{color:#254a50}.metric{display:flex;border-top:2px solid #237770;border-bottom:1px solid #c7d8d6;margin:6mm 0 5mm;padding:3mm 0}.metric div{width:33.333%;text-align:center;border-right:1px solid #c7d8d6}.metric div:last-child{border:0}.metric b{display:block;font-size:19pt;line-height:1.35;color:#196660}.metric span{font-size:9.3pt}
 figure{margin:3mm 0}figure img{display:block;margin:0 auto;max-width:100%;object-fit:contain}figcaption{font-size:8.6pt;line-height:1.5;color:#49656a;margin-top:1.5mm}.note{border-left:3px solid #307b70;padding:2.2mm 3.7mm;background:#f0f5f3;margin:3mm 0}code{font-family:Consolas,"Microsoft YaHei",monospace;font-size:.94em}pre{margin:2mm 0 3mm;background:#eef3f4;color:#183e48;padding:3mm 4mm;white-space:pre-wrap;font:9.5pt/1.55 Consolas,"Microsoft YaHei",monospace}.meta{color:#4a656a;font-size:10pt}.tight td,.tight th{padding:1.6mm 2.5mm}.small{font-size:9.2pt}.steps{padding-left:6mm;margin:2mm 0 3mm}.steps li{padding-left:1mm;margin-bottom:1.3mm}strong{color:#184a4c}
 </style><body>
-<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>2026 年 12 月 2 日</span></header>
+<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>2026 年 12 月 4 日</span></header>
 <h1>高校学生选课与成绩管理系统</h1><p class="meta">学期与教学班模块实现及三模块集成实验　｜　成员 C 分支</p>
 <div class="metric"><div><b>6 张 / 60 条</b><span>正式数据表与初始化记录</span></div><div><b>10 条</b><span>统一 SQL 的业务查询</span></div><div><b>11 / 11</b><span>正式六表集成检查通过</span></div></div>
 <h3>实验目的</h3><p>把学生、选课、教师、课程、学期和教学班连接为一套可运行的数据库应用。重点验证两个问题：同一门课开多个班时，成绩统计能否按有效选课准确汇总；学生争抢名额或教务人员同时缩容时，能否始终保证已选人数不超过容量。</p>
@@ -11,7 +11,7 @@ figure{margin:3mm 0}figure img{display:block;margin:0 auto;max-width:100%;object
 <tr><td>A　学生</td><td>学生、选课</td><td>维护学生信息，选课、退课、录分，查询选课明细和个人成绩单。</td></tr>
 <tr><td>B　课程</td><td>教师、课程</td><td>维护教师和课程，按学分、教师及学期查询；提供 Maven 工程、公共连接和主菜单。</td></tr>
 <tr><td>C　教学</td><td>学期、教学班</td><td>维护学期与教学班，调整容量，查询班级名单与课程统计；汇总六表脚本和集成证据。</td></tr></table>
-<h3>实验环境与版本</h3><p>Windows 11 x64，Microsoft OpenJDK 17.0.21.1，Maven 3.9.16，MySQL 8.4.8、InnoDB、utf8mb4，Connector/J 9.7.0。C 分支合入主线 <code>9026b1d</code> 后，以实现提交 <code>088a508</code> 在全新 Git 检出目录编译，并向独立空库加载三个成员的正式脚本。</p>
+<h3>实验环境与版本</h3><p>C 分支同步主线 <code>9026b1d</code> 后，在 Windows 11、JDK 17.0.21.1、Maven 3.9.16、MySQL 8.4.8 和 Connector/J 9.7.0 下完成首轮集成验证（<code>088a508</code>）。本轮程序与统一 SQL 版本为 <code>9b932c5</code>，包含主线 <code>a8bdb90</code> 中 A 的修复和正式菜单验收资料，以及 B 的目标环境验收记录 <code>d275a95</code>。</p>
 <div class="note">最终实测：学期 1301 的“数据库系统”有两条有效选课，两人均已出分，均分 75.00、及格率 50.00%。争抢最后名额的两个请求只有一个成功。</div>
 <div class="foot"><span>高校学生选课与成绩管理系统</span><span>1 / 5</span></div></section>
 <section class="sheet"><header><span>数据库系统　课程实验报告</span><span>数据设计</span></header>
@@ -39,18 +39,22 @@ figure{margin:3mm 0}figure img{display:block;margin:0 auto;max-width:100%;object
 SELECT COUNT(*) FROM enrollment
  WHERE teaching_class_id = ? AND status = 'ENROLLED';
 -- 新容量为正且不少于已选人数后，才允许更新并提交。</pre>
-<table class="tight"><tr><th style="width:22%">场景</th><th>可复现输入与预期</th><th style="width:30%">JDK 17 全新检出实测</th></tr>
+<table class="tight"><tr><th style="width:22%">场景</th><th>可复现输入与预期</th><th style="width:30%">实现版 088a508 的实测</th></tr>
 <tr><td>C07　缩容边界</td><td>将容量调到当前人数应允许。低于人数或非正应拒绝，原容量保留。</td><td>边界与拒绝后的读回均通过。</td></tr>
 <tr><td>C08　提交故障</td><td>2001 班初始容量 3。将其改成 4，在提交点注入异常，用新连接核对持久值。</td><td>事务内读到 4；回滚后读回 3。</td></tr>
 <tr><td>C09　最后一席</td><td>已选 1 人、容量 2。学生 1010、1009 同时选入同一班。</td><td>1010 成功、1009 被拒。最终人数 / 容量为 2 / 2。</td></tr>
 <tr><td>C10　选课与缩容</td><td>同样从 1 人 / 2 席开始。1010 选入与将容量调为 1 同时发生。</td><td>缩容成功、选课被拒。最终为 1 / 1。</td></tr></table>
 <h3>并发测试怎样证明两个操作确实相遇</h3><p>第三个连接预先持有教学班行锁。两个业务线程分别进入 A、C 的真实服务，测试等到两方均尝试执行锁定查询，检查连接隔离级别后才释放行锁，最后由独立连接读回人数与容量。首次集成运行中选课先成功，得到 2 / 2；全新检出运行中缩容先成功，得到 1 / 1。两种结果均符合容量约束。</p>
 <h3>六表上的其余检查</h3><p>C01–C06 覆盖六表初始化、三条查询、学期和教学班 CRUD、日期与外键、名单和成绩边界。C11 从同一个正式主菜单进入 A、B、C，分别查到陈雨、数据库系统和林晨，随后返回主菜单。另逐条执行 9 个数据库约束反例，9 个返回预期错误码。</p>
+<h3>12 月 4 日集成复验</h3><p>在 <code>9b932c5</code> 上，JDK 17.0.21.1 构建成功。MySQL 8.4.8 空库依次执行统一建表、插数及 10 条业务查询，六表各有 10 行。学号、姓名、专业各测试 6 类纯空白，18/18 次触发 CHECK 错误 3819。C 的 9 个 SQL 反例和 5 条外键删除保护均得到预期结果。</p>
+<p>最终版本的正式 A/B 菜单验收 27/27、A 边界专项 5/5、C 集成检查 11/11；另在独立库通过 A 模块 18/18、B 模块 24/24。运行证据见 <code>evidence/member-c/最终集成复验-20261204.txt</code>。</p>
 <div class="foot"><span>用例与证据　tests/member-c/　·　evidence/member-c/</span><span>4 / 5</span></div></section>
 <section class="sheet"><header><span>数据库系统　课程实验报告</span><span>复现与结论</span></header><h2>复现实验与交付结论</h2>
 <ol class="steps"><li>检出 <code>member-c/semester-teaching</code>，新建 utf8mb4 实验库，依次执行 <code>database/create_tables.sql</code>、<code>insert_data.sql</code> 和 <code>query.sql</code>。</li><li>复制工程的数据库配置示例，填写实验库连接；使用 JDK 17 运行 <code>mvn -f app/pom.xml package</code>，以 <code>edu.project.Main</code> 启动三个菜单。完整 classpath 与命令见仓库根 README。</li><li>另外新建 <code>member_c_test_</code> 开头的空库，用其私有配置运行 <code>tests/member-c/run-checks.ps1 -ConfigPath &lt;配置文件&gt;</code>。该脚本自行执行八个正式分模块脚本。</li></ol>
-<figure><img style="width:131mm;height:78mm" src="../../evidence/member-c/01-六表初始化.png"><figcaption>图 3　MySQL 客户端对统一脚本导入结果的实测。六表各 10 行，选课状态分布为有效 9、退课 1。</figcaption></figure>
-<h3>验证范围与纠错</h3><p>正式六表上的 C 集成检查通过 11/11；A、B 的独立夹具回归分别通过 14/14 和 24/24。完整输入、预期、实际值及日志见 <code>docs/member-c/04_测试报告.md</code> 和 <code>evidence/member-c/</code>。</p>
-<p>开发中复核了两处 AI 初稿问题。启用 <code>useAffectedRows=true</code> 后，同值更新确实返回 0，服务改为核对既有记录；另将 C 服务依赖的 A 专属连接接口移到 C 本地，使 C 加公共连接类可独立编译。原始判断、修复与证据保存在 <code>ai-records/member-c/</code>。</p>
-<div class="note">C 分支已具备学期、教学班、容量事务、名单统计和完整六表复现材料。程序与数据库的验证结果已记录，三名成员的接口签认及报告校对仍待本人完成。</div>
+<figure><img style="width:114mm;height:60mm" src="../../evidence/member-c/01-六表初始化.png"><figcaption>图 3　MySQL 对统一脚本的导入结果。六表各 10 行，选课状态为有效 9、退课 1。</figcaption></figure>
+<h3>正式菜单与目标环境验收</h3><table class="tight"><tr><th style="width:23%">来源与环境</th><th>实测结果与证据</th></tr>
+<tr><td>A/B · 主线验收<br>MySQL 8.0.46</td><td>两模块正式菜单合计 27/27，含学生增删改查、选退重选、成绩录改及成绩单。留存 8 张运行截图，A06 的中文由本人键入，另经独立连接读回。见 <code>evidence/integration/</code>。</td></tr>
+<tr><td>B · 专用空库<br>MySQL 8.4.7</td><td>教师、课程各自完成增删改查，6 项独立断言通过，原有两表各 10 行均一致。另核对两条教学班外键、共享输入及三个菜单。B 独立夹具回归为 24/24。见 <code>evidence/member-b/</code>。</td></tr></table>
+<h3>边界修复与 AI 记录</h3><p>A 的 <code>98c1269</code> 修正了原值更新学生和重复录入同分时的处理，并用非空白字符约束保护学号、姓名与专业。A 的 H2 回归 18/18、MySQL 专项检查 5/5 通过。C 的 AI 记录保留同值更新误判及拆分跨模块连接依赖两例，详见 <code>ai-records/member-c/</code>。</p>
+<div class="note">B 已在 PR #3 确认接口、本人报告内容及 AI 使用记录。A 已要求修改，A、C 的正式签认仍待本人留下记录。<a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850">B 的确认</a> · <a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#pullrequestreview-6155551753">A 的评审</a></div>
 <div class="foot"><span>项目进度　docs/项目进度记录.md</span><span>5 / 5</span></div></section></body></html>

@@ -21,6 +21,8 @@ mysql --default-character-set=utf8mb4 -u lab_user -p course_selection_lab < data
 
 统一 SQL 按表中顺序拼接各成员源文件，注释标出原始路径。维护时先修改所属模块，再同步对应的统一文件。单独执行成员脚本时，也应使用相同顺序。成员独立测试目录中的依赖夹具仅用于对应模块测试。
 
+自集成版本 `9b932c5` 起，统一建表脚本与 A 的源脚本都要求学生学号、姓名和专业至少包含一个非空白字符。全新空库直接执行上述统一脚本。已使用旧约束的测试库可先按 [A 的升级脚本](member-a/upgrade_student_whitespace.sql)查询既有数据，再按脚本说明处理。
+
 ## 导入后的核对
 
 ```sql

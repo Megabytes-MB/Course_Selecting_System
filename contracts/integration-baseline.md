@@ -24,8 +24,8 @@
 
 | 角色 | 必须确认的内容 | 确认结果 |
 |---|---|---|
-| A | `student`、`enrollment`字段，状态语义，选退课与成绩事务 | 待确认 |
-| B | `teacher`、`course`最小字段，公共Java工程、`DBUtil`和`Main`接口 | 待确认 |
+| A | `student`、`enrollment`字段，状态语义，选退课与成绩事务 | 待确认。A 已[要求修改并复验](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#pullrequestreview-6155551753)，待本人复审。 |
+| B | `teacher`、`course`最小字段，公共Java工程、`DBUtil`和`Main`接口 | 已确认。[B 本人在 PR #3 的确认记录](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) |
 | C | `semester`、`teaching_class`最小字段，编号，容量锁协议和集成顺序 | 待确认 |
 
 变更冻结项时必须执行以下流程：
@@ -319,22 +319,22 @@ B、C不得重命名这些列。
 
 ## 12 联合测试和完成标准
 
-以下勾选依据 C 分支实现 `088a508` 已归档的实测结果。空项列明待补的验证或材料。三方须在合并前共同复核，成员正式签认仍以第 2 节及 PR 审核记录为准。
+截至 2026-12-04，14 项中已有 13 项附具验收证据。最终程序与统一 SQL 版本为 `9b932c5`，在 JDK 17、MySQL 8.4.8 上复验。各成员的正式确认见第 2 节和 PR #3。[本轮复验日志](../evidence/member-c/最终集成复验-20261204.txt)
 
 - [x] 在全新 MySQL 8.4 测试库按 `01→02→03→04` 建表成功。C01 使用三个模块的正式脚本。[全新检出记录](../evidence/member-c/全新检出-JDK17-20261202.txt)
 - [x] 按 `11→12→13→14` 初始化成功，六张核心表各有 10 条记录。[六表初始化截图](../evidence/member-c/01-六表初始化.png)
 - [x] 在全新检出目录使用 JDK 17.0.21.1 和 Maven 3.9.16 构建成功。[构建日志](../evidence/member-c/全新检出-JDK17-20261202.txt)
 - [x] C11 从 `Main` 进入三个子菜单，依次查询学生、课程和班级名单，返回后共享 `Scanner` 仍可用。[C11 用例与实测](../docs/member-c/04_测试报告.md)
-- [ ] 在正式六表上复核学生、教师、课程、学期和教学班的负责功能。C03 已覆盖学期和教学班 CRUD。A、B 的常规 CRUD 已在各自独立夹具通过，正式六表还需补学生、教师和课程的增删改查记录。[A 独立回归](../evidence/member-c/A模块独立回归-20261202.txt) · [B 独立回归](../evidence/member-c/B模块独立回归-20261202.txt)
-- [ ] 在正式六表上完成 A 的学生 CRUD、选退课、录改成绩、明细和成绩单全流程。已有联调用例覆盖查询和选课竞争，待 A 实测退课、重新选课、录改成绩并核对成绩单，补运行截图与中文键盘输入复核。[A 测试报告](../docs/member-a/04_测试报告.md) · [C 六表测试范围](../docs/member-c/04_测试报告.md)
+- [x] 正式六表覆盖五类核心实体的增删改查。A 正式菜单补齐学生操作，B 在 MySQL 8.4.7 上逐项核对教师及课程操作并读回原始种子数据，C03 已验证学期和教学班。[A 学生 CRUD](../docs/member-a/07_正式六表菜单验收.md) · [B 教师课程 CRUD](../docs/member-b/06_正式六表CRUD记录.md) · [C03](../docs/member-c/04_测试报告.md)
+- [x] A 从正式菜单完成选课、退课、重选、录改成绩、明细和成绩单核对。另一次现场演示留有真实截图，中文姓名、专业经浏览器转接到 Java 标准输入后与 JDBC 独立读回值一致。[流程与版本](../docs/member-a/07_正式六表菜单验收.md) · [截图索引](../evidence/integration/screenshots/README.md) · [中文读回](../evidence/integration/keyboard-readback-20261202.log)
 - [x] B、C 查询使用约定的字段与口径。B12–B14 核对学分筛选、未开课教师和同课程多班去重；C02、C05、C06 核对有效选课、空成绩、零分及跨班统计。[统一查询](../database/query.sql) · [B 测试报告](../docs/member-b/04_测试报告.md) · [C 测试报告](../docs/member-c/04_测试报告.md)
 - [x] 两个并发连接竞争最后一个名额时只有一个成功。C09 结束后人数与容量均为 2。[全新检出记录](../evidence/member-c/全新检出-JDK17-20261202.txt)
 - [x] 选课与调容量并发时，两次 C10 均在用例时限内结束，读回的人数/容量分别为 `2/2` 和 `1/1`。两次均无超员、脏数据或死锁。[两次并发运行对照](../docs/member-c/04_测试报告.md)
 - [x] 写入后、提交前注入异常时事务回滚。C08 在事务内读到新容量 4，回滚后另开连接读回原容量 3。[C08 实测](../evidence/member-c/全新检出-JDK17-20261202.txt)
 - [x] 在正式六表上分别尝试删除被引用的学生、教师、课程、学期和教学班。五次均返回 MySQL 错误 `1451`、SQLState `23000`；新连接逐项复查，父记录、关联子记录及行数均与删除前一致。教学班 `2009` 仅有关联退课记录时也受到保护。[五类外键删除保护实测](../evidence/member-c/五类外键删除保护-20261202.txt)
-- [x] 组内至少 9 条 SQL 查询和 12 个测试用例均有预期、实测结果和证据。统一查询有 10 条；A、B 独立回归分别为 14/14、24/24，C 正式六表联调为 11/11。[查询与预期](../database/run-order.md) · [分模块测试记录](../docs/member-c/04_测试报告.md)
-- [x] 已保存真实数据库与程序运行截图，包括六表行数和正式 Java 菜单的课程统计；A 的个人演示截图随上述全流程补充。[数据库截图](../evidence/member-c/01-六表初始化.png) · [菜单截图](../evidence/member-c/02-课程统计.png)
-- [ ] 保存重要 Prompt、模型回答、人工修改及至少两个真实 AI 错误的完整记录。各模块已留存关键请求和纠错过程，B、C 有原值更新误判等带验证的案例。各成员仍需核对本人参与的修改和评价并定稿。[A 的过程记录](../ai-records/member-a/过程与纠错记录.md) · [B 的过程记录](../ai-records/member-b/过程与纠错记录.md) · [C 的过程记录](../ai-records/member-c/过程与纠错记录.md)
+- [x] 组内至少 9 条 SQL 查询和 12 个测试用例均有预期、实测结果和证据。最终版本执行了 10 条统一查询，A、B 独立回归分别为 18/18、24/24，C 正式六表联调为 11/11，另有 27 项 A/B 正式菜单断言。[查询与预期](../database/run-order.md) · [分组运行结果](../evidence/member-c/最终集成复验-20261204.txt)
+- [x] 已保存六表行数、正式 Java 菜单的课程统计，以及 A、B 菜单的八张现场截图。[数据库截图](../evidence/member-c/01-六表初始化.png) · [C 菜单截图](../evidence/member-c/02-课程统计.png) · [A/B 截图及校验值](../evidence/integration/screenshots/README.md)
+- [ ] 定稿关键 Prompt、模型回答、实际人工修改和至少两个真实 AI 错误的记录。案例已归档，B 已确认本人部分，待 A、C 分别核对本人参与的修改和评价。[A 的代表案例](../ai-records/member-a/代表性AI纠错案例.md) · [B 本人确认](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) · [C 的过程记录](../ai-records/member-c/过程与纠错记录.md)
 
 ## 13 当前已知边界
 
