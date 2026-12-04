@@ -24,7 +24,9 @@ new edu.project.catalog.CatalogMenu().run(scanner);
 new edu.project.teaching.TeachingMenu().run(scanner);
 ```
 
-主线暂无 C 源码，因此 Main 对 C 使用固定类名的反射加载，要求 public 无参构造器、public 实例方法 `run(Scanner)`。类不存在时明确提示并返回；不创建冒充 C 的占位源码。C 合并后即可自动接入，运行失败或接口不兼容时给出提示。C 的接口调用仍需正式联调。
+Main 使用固定类名反射加载 C 菜单，要求 `TeachingMenu` 提供 `public` 无参构造器和 `public` 实例方法 `run(Scanner)`。在仅包含 A/B 模块的检出版本中，缺少该类时会提示并返回；运行失败或接口不兼容时会给出提示。
+
+C 分支已通过正式菜单联调。2026-12-02 使用 C 分支 `36ba5ab` 在 MySQL 8.4.7、JDK 17.0.18 下复验 C11。同一个 `Main.run(Scanner)` 依次进入 A、B、C，查到学生 `1002`、课程 `1201` 和教学班 `2001` 的名单，返回主菜单后继续读取共享输入。另从同一源码构建的应用包验证 `Main.main` 能打开 B、C 菜单并返回。[联调记录](../evidence/member-b/正式六表回归-20261202.log)
 
 ## 资源与事务
 

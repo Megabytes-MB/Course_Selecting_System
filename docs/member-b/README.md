@@ -1,6 +1,6 @@
 # 成员 B 教师课程模块与运行说明
 
-成员 B 已提供教师和课程两张表、各十条数据、三条查询、完整 CRUD、公共 Maven 工程、连接工具和 Main。本次工作基于 main 的 `96f266f` 创建 `member-b/teacher-course`，A/C 源码与共享基线保持原有版本。C 的正式实现合并后仍需全组联合验收。
+成员 B 已提供教师和课程两张表、各十条数据、三条查询、完整 CRUD、公共 Maven 工程、连接工具和 Main。B 模块已合入 `main`，教师和课程 CRUD 已用 C 分支 `36ba5ab` 的正式六表在 MySQL 8.4.7、JDK 17.0.18 环境复验。[正式六表验收记录](06_正式六表CRUD记录.md)
 
 ## 交付索引
 
@@ -25,7 +25,7 @@ mvn -B -f .\app\pom.xml package
 
 ## 正式数据库初始化
 
-由 C 汇总建库与完整执行顺序。管理员先创建独立的空 MySQL 数据库（utf8mb4）并授权本地用户，再按 01/02/03/04、11/12/13/14 执行各成员正式脚本。B 只维护 `database/member-b/02_create_teacher_course.sql`、`12_seed_teacher_course.sql`、`queries.sql`、`constraint_checks.sql`。当前 main 缺少 C 正式 SQL，不能把 tests 下的夹具复制为生产脚本或声称完整正式建库已验收。
+由 C 汇总建库与完整执行顺序。管理员先创建独立的空 MySQL 数据库（utf8mb4）并授权本地用户，再按 01/02/03/04、11/12/13/14 执行各成员正式脚本。B 只维护 `database/member-b/02_create_teacher_course.sql`、`12_seed_teacher_course.sql`、`queries.sql`、`constraint_checks.sql`。当前 `main` 尚未合入 C。复现正式六表验收时，使用 C 分支的正式建表与初始化脚本。
 
 将 `app/config/database.properties.example` 复制为 `app/config/database.properties`，填写实际 url、user、password。真实配置已被现有 `.gitignore` 忽略，不提交。若已有配置，不覆盖。配置用 UTF-8 保存，路径可通过 JVM 参数指定。
 

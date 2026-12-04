@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>高校学生选课与成绩管理系统 · 数据库系统实验报告</title>
+<style>
+@page{size:A4;margin:0} *{box-sizing:border-box} body{margin:0;font-family:"Microsoft YaHei","SimSun",sans-serif;color:#202d35;background:#fff;font-size:10.2pt;line-height:1.64} .sheet{position:relative;width:210mm;height:297mm;padding:16mm 17mm 18mm;break-after:page}.sheet:last-child{break-after:auto} header{display:flex;justify-content:space-between;border-bottom:1px solid #bac9c9;padding-bottom:6px;color:#436267;font-size:9pt;letter-spacing:.06em}.foot{position:absolute;bottom:10mm;left:17mm;right:17mm;border-top:1px solid #c3d0d1;padding-top:5px;display:flex;justify-content:space-between;color:#455e65;font-size:8.5pt}h1,h2,h3,p{margin:0}h1{font-size:28pt;line-height:1.4;letter-spacing:.02em;color:#143f43;margin:11mm 0 2mm}h2{font-size:21pt;line-height:1.35;color:#163f43;margin:7mm 0 3.5mm}h3{font-size:13pt;color:#155957;margin:5mm 0 1.1mm}p{margin:1.5mm 0 2.3mm}table{border-collapse:collapse;width:100%;font-size:9.8pt;line-height:1.55;margin:2.2mm 0 3mm}td,th{text-align:left;vertical-align:top;padding:2.3mm 2.5mm;border-bottom:1px solid #d5dede}th{background:#e5efed;color:#194a4d;font-weight:bold}td:first-child{color:#254a50}.metric{display:flex;border-top:2px solid #237770;border-bottom:1px solid #c7d8d6;margin:6mm 0 5mm;padding:3mm 0}.metric div{width:33.333%;text-align:center;border-right:1px solid #c7d8d6}.metric div:last-child{border:0}.metric b{display:block;font-size:19pt;line-height:1.35;color:#196660}.metric span{font-size:9.3pt}
+figure{margin:3mm 0}figure img{display:block;margin:0 auto;max-width:100%;object-fit:contain}figcaption{font-size:8.6pt;line-height:1.5;color:#49656a;margin-top:1.5mm}.note{border-left:3px solid #307b70;padding:2.2mm 3.7mm;background:#f0f5f3;margin:3mm 0}code{font-family:Consolas,"Microsoft YaHei",monospace;font-size:.94em}pre{margin:2mm 0 3mm;background:#eef3f4;color:#183e48;padding:3mm 4mm;white-space:pre-wrap;font:9.5pt/1.55 Consolas,"Microsoft YaHei",monospace}.meta{color:#4a656a;font-size:10pt}.tight td,.tight th{padding:1.6mm 2.5mm}.small{font-size:9.2pt}.steps{padding-left:6mm;margin:2mm 0 3mm}.steps li{padding-left:1mm;margin-bottom:1.3mm}strong{color:#184a4c}
+</style><body>
+<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>2026 年 12 月 4 日</span></header>
+<h1>高校学生选课与成绩管理系统</h1><p class="meta">学期与教学班模块实现及三模块集成实验　｜　成员 C 分支</p>
+<div class="metric"><div><b>6 张 / 60 条</b><span>正式数据表与初始化记录</span></div><div><b>10 条</b><span>统一 SQL 的业务查询</span></div><div><b>11 / 11</b><span>正式六表集成检查通过</span></div></div>
+<h3>实验目的</h3><p>把学生、选课、教师、课程、学期和教学班连接为一套可运行的数据库应用。重点验证两个问题：同一门课开多个班时，成绩统计能否按有效选课准确汇总；学生争抢名额或教务人员同时缩容时，能否始终保证已选人数不超过容量。</p>
+<h3>实验范围与分工</h3><table><tr><th style="width:17%">成员</th><th style="width:28%">负责数据</th><th>通过公共入口可执行的操作</th></tr>
+<tr><td>A　学生</td><td>学生、选课</td><td>维护学生信息，选课、退课、录分，查询选课明细和个人成绩单。</td></tr>
+<tr><td>B　课程</td><td>教师、课程</td><td>维护教师和课程，按学分、教师及学期查询；提供 Maven 工程、公共连接和主菜单。</td></tr>
+<tr><td>C　教学</td><td>学期、教学班</td><td>维护学期与教学班，调整容量，查询班级名单与课程统计；汇总六表脚本和集成证据。</td></tr></table>
+<h3>实验环境与版本</h3><p>C 分支同步主线 <code>9026b1d</code> 后，在 Windows 11、JDK 17.0.21.1、Maven 3.9.16、MySQL 8.4.8 和 Connector/J 9.7.0 下完成首轮集成验证（<code>088a508</code>）。本轮程序与统一 SQL 版本为 <code>9b932c5</code>，包含主线 <code>a8bdb90</code> 中 A 的修复和正式菜单验收资料，以及 B 的目标环境验收记录 <code>d275a95</code>。</p>
+<div class="note">最终实测：学期 1301 的“数据库系统”有两条有效选课，两人均已出分，均分 75.00、及格率 50.00%。争抢最后名额的两个请求只有一个成功。</div>
+<div class="foot"><span>高校学生选课与成绩管理系统</span><span>1 / 5</span></div></section>
+<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>数据设计</span></header>
+<h2>六表关系与约束</h2>
+<p>每次开班确定一门课程、一名教师和一个学期。选课记录把学生关联到具体教学班，使相同课程可以在同一学期开多个班，分别管理名额与名单。</p>
+<figure><img style="width:166mm;height:88mm" src="../../docs/integration/六表ER图.png"><figcaption>图 1　正式六表及五条外键。每条选课恰好引用一个学生和一个教学班。一个父记录可以暂时没有子记录。</figcaption></figure>
+<table class="tight"><tr><th>关系</th><th>除主键 id 外的候选键</th><th>关键约束</th></tr>
+<tr><td>student / teacher</td><td>student_no / teacher_no</td><td>编号唯一、必填；姓名非空白。</td></tr><tr><td>course</td><td>course_code</td><td>课程代码唯一，学分为正的定点小数。</td></tr>
+<tr><td>semester</td><td>name</td><td>结束日期不得早于开始日期，允许同日。</td></tr><tr><td>teaching_class</td><td>class_code</td><td>容量为正；引用既有课程、教师和学期。</td></tr><tr><td>enrollment</td><td>(student_id, teaching_class_id)</td><td>组合唯一；成绩可空，非空时为 0–100。</td></tr></table>
+<h3>C 的规范化推导</h3><p>学期 ID 或学期名决定起止日期；教学班 ID 或班号决定课程、教师、学期及容量。各列为原子值，各候选键均为单属性，非键属性完全依赖候选键。在上述业务依赖下，两个关系均满足 3NF。</p><p>学期日期集中保存在 <code>semester</code>。用 <code>semester_id</code> 连接时，共有属性决定学期表的整行，能重建每条教学班记录。教学班保留学期与课程的组合索引及教师索引。五个外键均使用 <code>RESTRICT</code>，保留已有引用的课程、班级和历史选课。</p>
+<div class="foot"><span>设计资料　docs/integration/数据库总览.md</span><span>2 / 5</span></div></section>
+<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>查询实验</span></header><h2>从教学班名单到课程成绩</h2>
+<p>统一查询文件按 A、B、C 的顺序运行 4、3、3 条 SQL，覆盖单表、关联、多表、嵌套及分组统计。以下结果来自每表 10 条的初始化库。</p>
+<table class="tight"><tr><th style="width:23%">查询</th><th>输入与计算口径</th><th style="width:31%">实际结果</th></tr>
+<tr><td>有效人数阈值</td><td>按班 <code>GROUP BY</code>，对有效记录计数，用 <code>HAVING</code> 筛选至少 1 人的班。</td><td>返回 9 个班。2009 班仅有一条退课记录，人数为 0。</td></tr>
+<tr><td>班级名单</td><td>按班号关联教学班、选课和学生，仅取 <code>ENROLLED</code>。</td><td>2001 班仅有学号 20260001 的林晨，成绩 90.50。</td></tr>
+<tr><td>学期课程成绩</td><td>1301 学期、1201 课程的 2001 和 2005 两班各有一条已评分记录。</td><td>90.50 和 59.50 合计 150.00；均分 75.00，1/2 及格。</td></tr></table>
+<figure><img style="width:161mm;height:76mm" src="../../evidence/member-c/02-课程统计.png"><figcaption>图 2　正式 Java 程序运行截图。依次输入主菜单 3、子菜单 14、学期 1301、课程 1201，输出跨班汇总结果。</figcaption></figure>
+<h3>分母取哪些记录</h3><p>查询先用左连接匹配有效选课，再用 <code>COUNT(e.id)</code> 统计人数、<code>COUNT(e.score)</code> 统计已出成绩人数。均分按每条成绩加权，及格率分子取成绩 ≥ 60 的条数。分母为 0 时，均分与及格率均为 <code>NULL</code>。</p>
+<p>边界样例覆盖三种不同含义。2002 班一人尚未出分，已评分为 0；2003 班的 0 分是有效成绩，及格率为 0%；2006 班的 60 分刚好及格，及格率为 100%。</p>
+<div class="foot"><span>查询源文件　database/member-c/queries.sql</span><span>3 / 5</span></div></section>
+<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>事务与测试</span></header><h2>容量事务如何经受并发检验</h2>
+<p>调容量与选课都可能消耗最后一个名额。A 和 C 约定在 <code>READ COMMITTED</code> 下先锁住同一个教学班。C 的服务在同一 JDBC 连接上完成锁定、有效人数统计和容量修改，成功后提交，任何写入异常触发回滚。</p>
+<pre>SELECT capacity FROM teaching_class WHERE id = ? FOR UPDATE;
+SELECT COUNT(*) FROM enrollment
+ WHERE teaching_class_id = ? AND status = 'ENROLLED';
+-- 新容量为正且不少于已选人数后，才允许更新并提交。</pre>
+<table class="tight"><tr><th style="width:22%">场景</th><th>可复现输入与预期</th><th style="width:30%">实现版 088a508 的实测</th></tr>
+<tr><td>C07　缩容边界</td><td>将容量调到当前人数应允许。低于人数或非正应拒绝，原容量保留。</td><td>边界与拒绝后的读回均通过。</td></tr>
+<tr><td>C08　提交故障</td><td>2001 班初始容量 3。将其改成 4，在提交点注入异常，用新连接核对持久值。</td><td>事务内读到 4；回滚后读回 3。</td></tr>
+<tr><td>C09　最后一席</td><td>已选 1 人、容量 2。学生 1010、1009 同时选入同一班。</td><td>1010 成功、1009 被拒。最终人数 / 容量为 2 / 2。</td></tr>
+<tr><td>C10　选课与缩容</td><td>同样从 1 人 / 2 席开始。1010 选入与将容量调为 1 同时发生。</td><td>缩容成功、选课被拒。最终为 1 / 1。</td></tr></table>
+<h3>并发测试怎样证明两个操作确实相遇</h3><p>第三个连接预先持有教学班行锁。两个业务线程分别进入 A、C 的真实服务，测试等到两方均尝试执行锁定查询，检查连接隔离级别后才释放行锁，最后由独立连接读回人数与容量。首次集成运行中选课先成功，得到 2 / 2；全新检出运行中缩容先成功，得到 1 / 1。两种结果均符合容量约束。</p>
+<h3>六表上的其余检查</h3><p>C01–C06 覆盖六表初始化、三条查询、学期和教学班 CRUD、日期与外键、名单和成绩边界。C11 从同一个正式主菜单进入 A、B、C，分别查到陈雨、数据库系统和林晨，随后返回主菜单。另逐条执行 9 个数据库约束反例，9 个返回预期错误码。</p>
+<h3>12 月 4 日集成复验</h3><p>在 <code>9b932c5</code> 上，JDK 17.0.21.1 构建成功。MySQL 8.4.8 空库依次执行统一建表、插数及 10 条业务查询，六表各有 10 行。学号、姓名、专业各测试 6 类纯空白，18/18 次触发 CHECK 错误 3819。C 的 9 个 SQL 反例和 5 条外键删除保护均得到预期结果。</p>
+<p>最终版本的正式 A/B 菜单验收 27/27、A 边界专项 5/5、C 集成检查 11/11；另在独立库通过 A 模块 18/18、B 模块 24/24。运行证据见 <code>evidence/member-c/最终集成复验-20261204.txt</code>。</p>
+<div class="foot"><span>用例与证据　tests/member-c/　·　evidence/member-c/</span><span>4 / 5</span></div></section>
+<section class="sheet"><header><span>数据库系统　课程实验报告</span><span>复现与结论</span></header><h2>复现实验与交付结论</h2>
+<ol class="steps"><li>检出 <code>member-c/semester-teaching</code>，新建 utf8mb4 实验库，依次执行 <code>database/create_tables.sql</code>、<code>insert_data.sql</code> 和 <code>query.sql</code>。</li><li>复制工程的数据库配置示例，填写实验库连接；使用 JDK 17 运行 <code>mvn -f app/pom.xml package</code>，以 <code>edu.project.Main</code> 启动三个菜单。完整 classpath 与命令见仓库根 README。</li><li>另外新建 <code>member_c_test_</code> 开头的空库，用其私有配置运行 <code>tests/member-c/run-checks.ps1 -ConfigPath &lt;配置文件&gt;</code>。该脚本自行执行八个正式分模块脚本。</li></ol>
+<figure><img style="width:114mm;height:60mm" src="../../evidence/member-c/01-六表初始化.png"><figcaption>图 3　MySQL 对统一脚本的导入结果。六表各 10 行，选课状态为有效 9、退课 1。</figcaption></figure>
+<h3>正式菜单与目标环境验收</h3><table class="tight"><tr><th style="width:23%">来源与环境</th><th>实测结果与证据</th></tr>
+<tr><td>A/B · 主线验收<br>MySQL 8.0.46</td><td>两模块正式菜单合计 27/27，含学生增删改查、选退重选、成绩录改及成绩单。留存 8 张运行截图，A06 的中文由本人键入，另经独立连接读回。见 <code>evidence/integration/</code>。</td></tr>
+<tr><td>B · 专用空库<br>MySQL 8.4.7</td><td>教师、课程各自完成增删改查，6 项独立断言通过，原有两表各 10 行均一致。另核对两条教学班外键、共享输入及三个菜单。B 独立夹具回归为 24/24。见 <code>evidence/member-b/</code>。</td></tr></table>
+<h3>边界修复与 AI 记录</h3><p>A 的 <code>98c1269</code> 修正了原值更新学生和重复录入同分时的处理，并用非空白字符约束保护学号、姓名与专业。A 的 H2 回归 18/18、MySQL 专项检查 5/5 通过。C 的 AI 记录保留同值更新误判及拆分跨模块连接依赖两例，详见 <code>ai-records/member-c/</code>。</p>
+<div class="note">B、C 已分别确认各自的接口、报告内容和 AI 使用记录。C 的确认覆盖程序与统一 SQL <code>9b932c5</code> 及报告版本 <code>fa45ad2</code>，已记入项目进度。A 待复审并确认本人材料。<a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850">B 的确认</a> · <a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#pullrequestreview-6155551753">A 的评审</a></div>
+<div class="foot"><span>项目进度　docs/项目进度记录.md</span><span>5 / 5</span></div></section></body></html>

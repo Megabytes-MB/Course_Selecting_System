@@ -1,0 +1,47 @@
+erDiagram
+    semester ||..o{ teaching_class : "开设"
+    course ||..o{ teaching_class : "分班"
+    teacher ||..o{ teaching_class : "讲授"
+    teaching_class ||..o{ enrollment : "接受选课"
+    student ||..o{ enrollment : "选课"
+
+    student {
+        bigint id PK
+        varchar student_no UK
+        varchar name
+        varchar major
+    }
+    teacher {
+        bigint id PK
+        varchar teacher_no UK
+        varchar name
+    }
+    course {
+        bigint id PK
+        varchar course_code UK
+        varchar name
+        decimal credits
+    }
+    semester {
+        bigint id PK
+        varchar name UK
+        date start_date
+        date end_date
+    }
+    teaching_class {
+        bigint id PK
+        varchar class_code UK
+        bigint course_id FK
+        bigint teacher_id FK
+        bigint semester_id FK
+        int capacity
+    }
+    enrollment {
+        bigint id PK
+        bigint student_id FK "与 teaching_class_id 组合唯一"
+        bigint teaching_class_id FK "与 student_id 组合唯一"
+        varchar status
+        datetime selected_at
+        datetime withdrawn_at
+        decimal score
+    }

@@ -1,0 +1,161 @@
+2026-12-04  高校选课系统集成复验记录
+
+源码：git archive 9b932c5020fd13abc7aa1e6e9ace0f581cbe53a0，在新目录解包执行。此快照已整合 main a8bdb90 和 B d275a95，并同步 A 的学生字段约束。
+环境：Windows、Microsoft OpenJDK 17.0.21.1、Apache Maven 3.9.16、MySQL Community Server 8.4.8、Connector/J 9.7.0。MySQL 为本轮新初始化的本机临时实例。A 边界和 A/B 正式菜单复用统一 SQL 新建的六表库，C 集成、约束反例和 A/B 模块独立回归使用另外的新库。下列为日志摘录。
+
+1. 构建与正式 SQL
+mvn -o -B -f app/pom.xml package
+[INFO] Compiling 31 source files with javac [debug release 17] to target\classes
+[INFO] No tests to run.
+[INFO] BUILD SUCCESS
+PASS A student 模块 DDL 与统一数据库脚本相应段逐字一致
+MySQL VERSION()：8.4.8
+PASS database/create_tables.sql
+PASS database/insert_data.sql
+PASS database/query.sql（10 个结果集）
+PASS 正式六表初始化：student=10, teacher=10, course=10, semester=10, teaching_class=10, enrollment=10
+PASS 在统一建表后的实际 student 表中，3 字段 × 6 类纯空白输入全部返回 MySQL 3819（18/18），学生表仍为 10 行
+
+2. A 边界回归：从统一 SQL 初始化正式六表，以 tests/member-a/BoundaryChecks.java 运行。JDBC 使用 useAffectedRows=true。该脚本还用 A 的源 DDL 建临时表；上述 18 次 SQL 拒绝单独作用于统一脚本创建的实际 student 表。
+Database: MySQL 8.4.8; JDBC mysql-connector-j-9.7.0 (Revision: 0aade1f13bcc98faf7dda5c02e782481eb291f62); useAffectedRows=true
+PASS B01 unchanged student update counts zero and succeeds
+PASS B02 changed student values persist inside transaction
+PASS B03 same score and equivalent scale accepted through GradeService
+PASS B04 score fallback still rejects absent or withdrawn record
+PASS B05 new DDL rejects all-blank values in all three text columns
+RESULT: 5 / 5 passed; existing data preserved; scratch table removed.
+
+3. A/B 正式菜单：tests/integration/FormalMenuAcceptance.java 进入同一个 edu.project.Main 完成操作，另开 JDBC 连接独立读回。以下为本次自动输入实测；本人键盘及截图证据见 evidence/integration/screenshots/README.md 对应的 2026-12-02 记录。
+实际环境：MySQL 8.4.8 | Java 17.0.21.1 | schema=member_a_test_dec04
+PASS 1 正式教学班三类外键，排除 A/B 依赖夹具
+PASS 2 存在可用教学班
+PASS 3 新增记录唯一存在：student / Vmx8lm37xA
+PASS 4 学生查询中文正确
+PASS 5 学生修改后独立 JDBC 中文逐字读回
+PASS 6 新增记录唯一存在：student / Vmx8lm37xD
+PASS 7 学生删除及查无记录
+PASS 8 选课已提交且未出成绩
+PASS 9 退课保留原关系
+PASS 10 重选复用原选课 ID，未重复插入
+PASS 11 录入 88.50 已提交
+PASS 12 独立 SQL 成绩单仅一行
+PASS 13 成绩单字段与独立四表 SQL 一致：Vmx8lm37xA
+PASS 14 成绩单字段与独立四表 SQL 一致：中文验收乙
+PASS 15 成绩单字段与独立四表 SQL 一致：DB-01
+PASS 16 成绩单字段与独立四表 SQL 一致：数据库系统
+PASS 17 成绩单字段与独立四表 SQL 一致：4.0
+PASS 18 成绩单字段与独立四表 SQL 一致：ENROLLED
+PASS 19 成绩单字段与独立四表 SQL 一致：92.75
+PASS 20 改分后成绩单显示 92.75
+PASS 21 已出分退课、越界成绩、关联删除均未改变原记录
+PASS 22 新增记录唯一存在：teacher / Vmx8lm37xT
+PASS 23 教师查询及更新后独立读回
+PASS 24 教师删除后查无记录
+PASS 25 新增记录唯一存在：course / Vmx8lm37xC
+PASS 26 课程查询及名称学分修改后独立读回
+PASS 27 课程删除后查无记录
+RESULT 27 checks passed. 保留演示学生=1011 / 学号=Vmx8lm37xA / 教学班=2001 / 选课=3011 / 成绩=92.75
+
+4. C 集成：tests/member-c/ModuleChecks.java 在另一空库导入三位成员的正式模块 SQL 后执行。
+实际环境：MySQL 8.4.8 | JDBC mysql-connector-j-9.7.0 (Revision: 0aade1f13bcc98faf7dda5c02e782481eb291f62) | Java 17.0.21.1
+6 张核心表各 10 行，教学班 2001–2010 初始容量均至少为 3。
+PASS C01 正式六表建库及初始化
+阈值 1 的教学班 = [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2010]
+学期 1301 / 课程 1201：2 人次、已评分 2、均分 75.00、及格率 50.00%
+PASS C02 文件中的三条查询
+useAffectedRows=true：原值 JDBC 更新计数为 0；学期和教学班服务均识别存在行，拒绝缺失行。
+PASS C03 学期/教学班 CRUD 与日期边界
+PASS C04 外键与历史选课保护
+PASS C05 名单与人数阈值
+PASS C06 空成绩、零分、及格线及跨班汇总
+PASS C07 缩容等于人数、低于人数及非正容量
+提交前已观察到容量 4，回滚后独立连接读回 3。
+PASS C08 写入后、提交前异常回滚
+PASS C09 两位学生竞争最后一席
+PASS C10 选课与缩容竞争
+PASS C11 正式 Main 进入三个子菜单，共享输入后返回
+RESULT 11 / 11 passed
+
+5. C 约束反例及五类外键删除保护：重新初始化的独立空库。
+MySQL 8.4.8 / SQL 9b932c5 / separate empty schema
+PASS SQL 01 1062/23000 | INSERT INTO semester(name, start_date, end_date) VALUES ('2026年秋季', '2026-09-01', '2027-01-15')
+PASS SQL 02 3819/HY000 | INSERT INTO semester(name, start_date, end_date) VALUES (CHAR(9), '2027-02-22', '2027-07-09')
+PASS SQL 03 3819/HY000 | INSERT INTO semester(name, start_date, end_date) VALUES ('日期倒置', '2027-07-09', '2027-02-22')
+PASS SQL 04 1062/23000 | INSERT INTO teaching_class(class_code, course_id, teacher_id, semester_id, capacity) VALUES ('DB-01', 1201, 1101, 1301, 5)
+PASS SQL 05 3819/HY000 | INSERT INTO teaching_class(class_code, course_id, teacher_id, semester_id, capacity) VALUES (' ', 1201, 1101, 1301, 5)
+PASS SQL 06 3819/HY000 | INSERT INTO teaching_class(class_code, course_id, teacher_id, semester_id, capacity) VALUES ('BAD-CAP', 1201, 1101, 1301, 0)
+PASS SQL 07 1452/23000 | INSERT INTO teaching_class(class_code, course_id, teacher_id, semester_id, capacity) VALUES ('BAD-TEACHER', 1201, 999999, 1301, 5)
+PASS SQL 08 1451/23000 | DELETE FROM semester WHERE id = 1301
+PASS SQL 09 1451/23000 | DELETE FROM teaching_class WHERE id = 2009
+PASS FK student.1001 -> enrollment.student_id | 1451/23000 | before=after 10/1/10/3001,3002
+PASS FK teacher.1101 -> teaching_class.teacher_id | 1451/23000 | before=after 10/1/10/2001,2005
+PASS FK course.1201 -> teaching_class.course_id | 1451/23000 | before=after 10/1/10/2001,2005
+PASS FK semester.1301 -> teaching_class.semester_id | 1451/23000 | before=after 10/1/10/2001,2005
+PASS FK teaching_class.2009 -> enrollment.teaching_class_id | 1451/23000 | before=after 10/1/10/3009
+RESULT 9/9 C constraint rejections; 5/5 FK deletion attempts rejected; parent/child rows preserved, including WITHDRAWN enrollment 3009.
+
+6. A/B 模块独立回归：两套各自使用新的空库与自己的测试夹具，和第 3 节的正式六表菜单分开计数。
+成员 A 独立回归
+源快照 9b932c5020fd13abc7aa1e6e9ace0f581cbe53a0
+MySQL 8.4.8 | openjdk version "17.0.21.1" 2026-11-17 LTS | Connector/J 9.7.0 | 模块依赖使用各自测试夹具
+PASS A01 student CRUD, generated key, missing row
+PASS A02 duplicate number, blank and overlength rejected
+PASS A03 referenced student delete restricted
+PASS A04 enroll success and duplicate rollback
+PASS A05 full class refuses without write
+PASS A06 withdraw and reactivate preserve id/time rules
+PASS A07 grade boundaries, invalid input, withdrawn and graded rules
+PASS A08 missing student/class/relationship
+PASS A09 injected failure after write rolls back
+PASS A10 joins, null score, zero score, NOT EXISTS, sorted major
+PASS A11 database CHECK/UNIQUE/FK block illegal records
+PASS A12 concurrent last seat has one winner
+PASS A13 failure after reactivation/withdraw/grade restores original
+PASS A14 menu handles invalid input and does not close shared scanner
+PASS A15 unchanged student update, normalization and missing row
+PASS A16 unchanged score accepts equivalent decimal values
+PASS A17 database rejects whitespace in every student text column
+PASS A18 no-op score handling still rejects missing or withdrawn rows
+RESULT: 18 / 18 passed; backend=MySQL
+
+成员 B 独立回归
+源快照 9b932c5020fd13abc7aa1e6e9ace0f581cbe53a0
+MySQL 8.4.8 | openjdk version "17.0.21.1" 2026-11-17 LTS | Connector/J 9.7.0 | 模块依赖使用各自测试夹具
+PASS B01 initialization | expected=six tables each contain 10 rows | actual=matched
+PASS B02 teacher CRUD and Chinese roundtrip | expected=create/read/update/delete one teacher | actual=matched
+PASS B03 course CRUD and exact decimal | expected=3.5 credits and Chinese name survive roundtrip | actual=matched
+PASS B04 duplicate teacher | expected=1062; seed remains unchanged | actual=matched
+PASS B05 duplicate course | expected=1062; seed remains unchanged | actual=matched
+PASS B06 credit boundaries | expected=reject 0/-1/3.55/1000; accept 0.1/999.9/3.50 | actual=matched
+PASS B07 invalid text | expected=blank/overlength/replacement character rejected | actual=matched
+PASS B08 direct SQL constraints | expected=CHECK=3819; NOT NULL=1048 | actual=matched
+PASS B09 referenced course delete | expected=1451; course and referencing classes preserved | actual=matched
+PASS B10 referenced teacher delete | expected=1451; teacher remains | actual=matched
+PASS B11 absent records | expected=empty lookup; update/delete false; bad ID rejected | actual=matched
+PASS B12 Q1 filter/order | expected=CS001,CS003,CS004,CS002,CS005,CS010 | actual=matched
+PASS B13 Q2 LEFT JOIN | expected=11 rows; teacher 1110 retained with null class | actual=matched
+PASS B14 Q3 IN subquery | expected=semester 1301 returns course 1201 once; unknown semester empty | actual=matched
+PASS B15 PreparedStatement input | expected=SQL-looking number stored as literal; no extra rows affected | actual=matched
+PASS B16 connection ownership | expected=fresh autoCommit connections; one close does not close another | actual=matched
+PASS B17 DAO rollback ownership | expected=caller rollback removes uncommitted teacher and course | actual=matched
+PASS B18 main/shared Scanner | expected=enter A/B, return, then main remains usable | actual=matched
+PASS B19 recover from business/database errors | expected=duplicate and FK rejection followed by successful query | actual=matched
+PASS B20 missing configuration | expected=SQLException and usable menu without secret disclosure | actual=matched
+PASS B21 query SQL file | expected=all 3 saved SQL queries execute on MySQL | actual=matched
+PASS B22 absent C module | expected=clear message and return to main | actual=matched
+PASS B23 invalid configuration path | expected=invalid path becomes configuration SQLException | actual=matched
+PASS B24 unchanged update with affected-row mode | expected=existing unchanged row must not be reported missing | actual=matched
+RESULT: 24 / 24 passed; backend=MySQL; C dependencies=TEST FIXTURE ONLY
+B22 补验：临时类路径保留生产 A/B 和 Main，省略 TeachingMenu。真实 Main 输入 3、2、0、0 后输出如下。
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+学期与教学班模块尚未集成，请合并成员 C 的正式实现后再使用
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+
+教师课程模块 1添加教师 2查询教师 3教师列表 4修改教师 5删除教师
+6添加课程 7查询课程 8课程列表 9修改课程 10删除课程 11按学分查询 12教师教学班 13按学期查询课程 0返回
+
+高校选课系统 1学生与选课成绩 2教师与课程 3学期与教学班 0退出
+
+本轮结论：统一 SQL、正式菜单、边界及跨模块测试结果如上。人工接口签认、报告校对和各成员的 AI 记录核对由对应成员完成。
