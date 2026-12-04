@@ -1,6 +1,6 @@
 # B 模块教师课程接口契约
 
-成员 B 按集成基线 v1.0 实现教师、课程及公共 Java 工程。2026-11-25 已完成 B 实施和独立验证；本文不代替 A、C 的审核，也不更改共享基线的确认栏。
+成员 B 按集成基线 v1.0 实现教师、课程及公共 Java 工程。2026-11-25 完成独立验证，2026-12-02 完成正式六表补验。实现及验收记录已纳入 `main`。
 
 ## 数据与职责
 
@@ -28,4 +28,4 @@ B 不写入教学班或选课表，不另设选课/容量事务。全组复杂�
 
 ## 当前对接状态
 
-A 的真实学生模块已通过 `new StudentMenu(DBUtil::getConnection).run(scanner)` 接入。C 远端分支截至本次 fetch 为 `c29c123`，只有设计与契约，没有正式 Java/SQL；Main 按其约定加载无参 `TeachingMenu` 并调用 `run(Scanner)`，缺席时明确提示。B 测试目录的依赖夹具不属于 C 的正式实现。
+`main` 已包含正式教学班、外键和教学菜单。`edu.project.Main` 通过主菜单 2 调用 `new CatalogMenu().run(scanner)`。2026-12-02 的 MySQL 外键元数据确认 `teaching_class.teacher_id → teacher.id` 和 `teaching_class.course_id → course.id` 均使用 `ON UPDATE RESTRICT` 和 `ON DELETE RESTRICT`。2026-12-04，教师和课程的 6 项正式菜单 CRUD 断言再次通过，并由独立 JDBC 连接读回复核。[外键与补验记录](../docs/member-b/06_正式六表CRUD记录.md#2026-12-02-目标环境补测) · [主线版本复验](../docs/member-b/06_正式六表CRUD记录.md#2026-12-04-主线版本复验) · [公共 Java 接口](java-interface.md)
