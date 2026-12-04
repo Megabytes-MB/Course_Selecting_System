@@ -1,0 +1,35 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< edu.project:course-selection-system >-----------------
+[INFO] Building course-selection-system 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ course-selection-system ---
+[INFO] skip non existing resourceDirectory C:\Users\megabytes\.codex\visualizations\2026\11\19\01a1f375-6fa6-70b3-9a87-01ea07e737f8\a-fix-c-validation-20261202\app\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ course-selection-system ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 31 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ course-selection-system ---
+[INFO] skip non existing resourceDirectory C:\Users\megabytes\.codex\visualizations\2026\11\19\01a1f375-6fa6-70b3-9a87-01ea07e737f8\a-fix-c-validation-20261202\app\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ course-selection-system ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ course-selection-system ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ course-selection-system ---
+[INFO] Building jar: C:\Users\megabytes\.codex\visualizations\2026\11\19\01a1f375-6fa6-70b3-9a87-01ea07e737f8\a-fix-c-validation-20261202\app\target\course-selection-system-1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.7.1:copy-dependencies (runtime-libraries) @ course-selection-system ---
+[INFO] Copying artifact 'com.mysql:mysql-connector-j:jar:9.7.0:compile' (C:\Users\megabytes\.m2\repository\com\mysql\mysql-connector-j\9.7.0\mysql-connector-j-9.7.0.jar) to C:\Users\megabytes\.codex\visualizations\2026\11\19\01a1f375-6fa6-70b3-9a87-01ea07e737f8\a-fix-c-validation-20261202\app\target\dependency\mysql-connector-j-9.7.0.jar
+[INFO] Copying artifact 'com.google.protobuf:protobuf-java:jar:4.31.1:compile' (C:\Users\megabytes\.m2\repository\com\google\protobuf\protobuf-java\4.31.1\protobuf-java-4.31.1.jar) to C:\Users\megabytes\.codex\visualizations\2026\11\19\01a1f375-6fa6-70b3-9a87-01ea07e737f8\a-fix-c-validation-20261202\app\target\dependency\protobuf-java-4.31.1.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.795 s
+[INFO] Finished at: 2026-12-02T09:20:32+08:00
+[INFO] ------------------------------------------------------------------------

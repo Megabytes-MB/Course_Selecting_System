@@ -11,3 +11,8 @@ INSERT INTO enrollment(student_id,teaching_class_id) VALUES(9999,2001);
 INSERT INTO enrollment(student_id,teaching_class_id) VALUES(1001,9999);
 INSERT INTO enrollment(student_id,teaching_class_id) VALUES(1001,2001);
 INSERT INTO student(student_no,name,major) VALUES('BLANK','   ','专业');
+
+-- MySQL TRIM不会去掉所有空白，三个文本列均须拒绝纯制表符。
+UPDATE student SET student_no = CHAR(9) WHERE id = 1001;
+UPDATE student SET name = CHAR(9) WHERE id = 1001;
+UPDATE student SET major = CHAR(9) WHERE id = 1001;

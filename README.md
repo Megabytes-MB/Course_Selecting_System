@@ -81,4 +81,18 @@ mysql -u lab_user -p -e "CREATE DATABASE member_c_test_local01 CHARACTER SET utf
 | C 模块设计与正式六表实验 | [需求与验收样例](docs/member-c/01_需求分析.md) · [局部 E-R 图](docs/member-c/02_概念设计.md) · [规范化分析](docs/member-c/03_逻辑设计与规范化.md) · [全组实验报告](docs/integration/高校选课系统实验报告.pdf) |
 | 共享接口 | [集成基线](contracts/integration-baseline.md) · [A 接口](contracts/student-enrollment.md) · [B 接口](contracts/teacher-course.md) · [C 接口](contracts/semester-teaching.md) · [公共 Java 接口](contracts/java-interface.md) · [六表集成交接](contracts/database-integration.md) |
 
-成员的独立报告保留各自当时的环境与测试夹具。全组运行请使用上述六表入口。C 分支的集成实验记录技术验证结果，A、B、C 的正式接口确认仍待各成员通过 PR 或共享基线留痕；课程报告及 AI 辅助记录仍需本人核对。[进度与待办](docs/项目进度记录.md)
+主线已通过 PR #4 合入 A 的边界修复和正式菜单证据。C 分支整合主线后沿用上述统一入口。B 已在 PR #3 核对本人接口、报告及 AI 记录，评审详情与各项进度见[项目进度记录](docs/项目进度记录.md)。
+
+## A模块边界修复补充
+
+2026年12月2日修复useAffectedRows=true下的学生原值保存和重复录分，并完善学生非空白CHECK。新增Boundary模式对已有专用库执行保留数据的专项回归，详见[修复、验证及C交接说明](docs/member-a/07_PR3边界修复记录.md)。完整18组当前已验证H2，真实MySQL8.0.46专项为5组；历史MySQL14组不自动升级为18组通过记录。
+
+## 正式六表菜单与截图补验
+
+2026年12月2日，用户在另一个对话完成正式C分支36ba5ab上的A/B菜单补验：27项自动检查通过，8张实时截图已保存，本人经浏览器实时页键入的中文与独立JDBC读回一致。实际环境是MySQL8.0.46、JDK21.0.10（Java17编译目标）；与MySQL8.4最终验收、Windows原生终端输入法验证分开记录。
+
+- [正式验收状态和证据范围](evidence/integration/正式菜单验收状态-20261202.md)
+- [A完整流程](docs/member-a/07_正式六表菜单验收.md)、[B的CRUD补验](docs/member-b/06_正式六表CRUD记录.md)
+- [8张截图与哈希清单](evidence/integration/screenshots/README.md)
+
+这些截图采用修复前36ba5ab的正常流程，不替代本次98c1269边界修复后的最终集成复验。A的11月25日报告PDF为阶段快照，当前结果以12月2日补充记录为准。

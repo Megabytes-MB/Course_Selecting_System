@@ -46,7 +46,22 @@ public final class EnrollmentDAO {
     }
     public void setScore(Connection c, long id, BigDecimal score) throws SQLException {
         try (PreparedStatement p = c.prepareStatement("UPDATE enrollment SET score=? WHERE id=? AND status='ENROLLED'")) {
-            p.setBigDecimal(1,score); p.setLong(2,id); one(p.executeUpdate());
+            p.setBigDecimal(1,score); p.setLong(2,id);
+            int affected = p.executeUpdate();
+            if (affected == 1) return;
+            if (affected == 0) {
+                // The service still holds the class/enrollment locks; verify a genuine no-op.
+                try (PreparedStatement check = c.prepareStatement("SELECT score FROM enrollment WHERE id=? AND status='ENROLLED'")) {
+                    check.setLong(1,id);
+                    try (ResultSet row = check.executeQuery()) {
+                        if (row.next()) {
+                            BigDecimal stored = row.getBigDecimal("score");
+                            if (score == null ? stored == null : stored != null && stored.compareTo(score) == 0) return;
+                        }
+                    }
+                }
+            }
+            one(affected);
         }
     }
     private void one(int affected) throws SQLException {
