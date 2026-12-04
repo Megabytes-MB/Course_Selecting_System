@@ -1,6 +1,6 @@
 # 公共 Java 接口与启动契约
 
-本文由成员 B 维护，明确 JDK 17、JDBC 连接及三个菜单的接入方式，供 A、C 审核。实际验证环境为 JDK 17.0.18、Maven 3.9.4、MySQL 8.4.7、Connector/J 9.7.0。
+本文由成员 B 维护，记录 JDK 17、JDBC 连接和三个菜单的接入方式。B 对公共 Java 接口的确认已登记。[接口确认记录](integration-baseline.md#2-确认与变更流程)
 
 ## 公共连接
 
@@ -24,9 +24,9 @@ new edu.project.catalog.CatalogMenu().run(scanner);
 new edu.project.teaching.TeachingMenu().run(scanner);
 ```
 
-Main 使用固定类名反射加载 C 菜单，要求 `TeachingMenu` 提供 `public` 无参构造器和 `public` 实例方法 `run(Scanner)`。在仅包含 A/B 模块的检出版本中，缺少该类时会提示并返回；运行失败或接口不兼容时会给出提示。
+`main` 已包含正式的 `TeachingMenu`。`Main` 按固定类名反射加载该菜单，要求 `public` 无参构造器和 `public` 实例方法 `run(Scanner)`。运行时如果 classpath 缺少该类，`Main` 会提示并返回。运行失败或接口不兼容时也会给出提示。
 
-C 分支已通过正式菜单联调。2026-12-02 使用 C 分支 `36ba5ab` 在 MySQL 8.4.7、JDK 17.0.18 下复验 C11。同一个 `Main.run(Scanner)` 依次进入 A、B、C，查到学生 `1002`、课程 `1201` 和教学班 `2001` 的名单，返回主菜单后继续读取共享输入。另从同一源码构建的应用包验证 `Main.main` 能打开 B、C 菜单并返回。[联调记录](../evidence/member-b/正式六表回归-20261202.log)
+2026-12-02 在 `36ba5ab`、MySQL 8.4.7、JDK 17.0.18 上通过 C11 菜单联调，并从应用包启动 `Main.main` 检查子菜单的进入和返回。2026-12-04 在已纳入主线的 `9b932c5`、MySQL 8.4.8、Microsoft JDK 17.0.21.1 上重跑 C11，确认同一个 `Main.run(Scanner)` 能依次进入三个子菜单，共享输入并返回主菜单。[12 月 2 日联调记录](../evidence/member-b/正式六表回归-20261202.log) · [12 月 4 日复验日志](../evidence/member-c/最终集成复验-20261204.txt)
 
 ## 资源与事务
 
