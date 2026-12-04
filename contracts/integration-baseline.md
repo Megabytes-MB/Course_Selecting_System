@@ -26,7 +26,7 @@
 |---|---|---|
 | A | `student`、`enrollment`字段，状态语义，选退课与成绩事务 | 待确认。A 已[要求修改并复验](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#pullrequestreview-6155551753)，待本人复审。 |
 | B | `teacher`、`course`最小字段，公共Java工程、`DBUtil`和`Main`接口 | 已确认。[B 本人在 PR #3 的确认记录](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) |
-| C | `semester`、`teaching_class`最小字段，编号，容量锁协议和集成顺序 | 待确认 |
+| C | `semester`、`teaching_class`最小字段，编号，容量锁协议和集成顺序 | 已确认。[2026-12-04 成员 C 确认记录](../docs/项目进度记录.md#成员-c-确认记录) |
 
 变更冻结项时必须执行以下流程：
 
@@ -259,7 +259,7 @@ C的容量调整事务必须：
 1. 锁定目标`teaching_class`。
 2. 统计当前`ENROLLED`人数。
 3. 拒绝非正容量，或小于当前人数的新容量。
-4. 更新容量并检查影响行数恰好为1。
+4. 新容量与锁定行的容量相同时，人数校验通过后直接提交。容量发生变化时执行更新，检查影响行数恰好为 1，再提交。
 5. 异常时完整回滚。
 
 ## 9 查询和统计口径
@@ -334,7 +334,7 @@ B、C不得重命名这些列。
 - [x] 在正式六表上分别尝试删除被引用的学生、教师、课程、学期和教学班。五次均返回 MySQL 错误 `1451`、SQLState `23000`；新连接逐项复查，父记录、关联子记录及行数均与删除前一致。教学班 `2009` 仅有关联退课记录时也受到保护。[五类外键删除保护实测](../evidence/member-c/五类外键删除保护-20261202.txt)
 - [x] 组内至少 9 条 SQL 查询和 12 个测试用例均有预期、实测结果和证据。最终版本执行了 10 条统一查询，A、B 独立回归分别为 18/18、24/24，C 正式六表联调为 11/11，另有 27 项 A/B 正式菜单断言。[查询与预期](../database/run-order.md) · [分组运行结果](../evidence/member-c/最终集成复验-20261204.txt)
 - [x] 已保存六表行数、正式 Java 菜单的课程统计，以及 A、B 菜单的八张现场截图。[数据库截图](../evidence/member-c/01-六表初始化.png) · [C 菜单截图](../evidence/member-c/02-课程统计.png) · [A/B 截图及校验值](../evidence/integration/screenshots/README.md)
-- [ ] 定稿关键 Prompt、模型回答、实际人工修改和至少两个真实 AI 错误的记录。案例已归档，B 已确认本人部分，待 A、C 分别核对本人参与的修改和评价。[A 的代表案例](../ai-records/member-a/代表性AI纠错案例.md) · [B 本人确认](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) · [C 的过程记录](../ai-records/member-c/过程与纠错记录.md)
+- [ ] 定稿关键 Prompt、模型回答、实际人工修改和至少两个真实 AI 错误的记录。案例已归档；B、C 已确认各自部分，待 A 确认本人的修改与评价。[A 的代表案例](../ai-records/member-a/代表性AI纠错案例.md) · [B 本人确认](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) · [C 的定稿记录](../ai-records/member-c/过程与纠错记录.md)
 
 ## 13 当前已知边界
 

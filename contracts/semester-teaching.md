@@ -1,6 +1,6 @@
 # C 模块接口契约：学期与教学班
 
-本文供 A 对接选课与成绩、B 对接教师课程和主菜单。C 维护 `semester`、`teaching_class` 及教学统计。共享字段、事务和脚本顺序以集成基线 v1.0 为准。本文记录拟交接的接口，A、B、C 的正式确认见文末。[三模块集成基线](integration-baseline.md) · [A 模块接口契约](student-enrollment.md)
+本文供 A 对接选课与成绩、B 对接教师课程和主菜单。C 维护 `semester`、`teaching_class` 及教学统计。共享字段、事务和脚本顺序以集成基线 v1.0 为准。文末列有各成员的交接确认。[三模块集成基线](integration-baseline.md) · [A 模块接口契约](student-enrollment.md)
 
 ## C 提供的表与外键
 
@@ -34,9 +34,9 @@ C 为 `teaching_class` 建立 `(semester_id, course_id)` 和 `(teacher_id)` 索�
 
 A 的 `EnrollmentService`、`GradeService` 负责选课、退课和成绩写入。C 的名单、人数与成绩统计只读 `student`、`enrollment`；已建班的容量变更统一由 C 的 `TeachingClassService` 处理。选退课、录分和调容量均在 `READ COMMITTED` 下先锁同一条目标教学班记录，事务内各 DAO 复用同一个 JDBC `Connection`。
 
-1. C 开启事务，用 `SELECT id FROM teaching_class WHERE id = ? FOR UPDATE` 锁住目标班。若 A 的操作还需锁定某条选课记录，须在取得教学班锁后再锁该记录。
-2. C 在持锁连接上统计该班 `status='ENROLLED'` 的记录。新容量必须大于 0，且大于或等于当前有效人数；因此有 1 人的班允许缩容到 1。
-3. 校验通过后更新容量，检查影响行数恰好为 1 后提交。找不到教学班、容量不合法或执行失败时回滚，并向调用方说明原因。
+1. C 先校验班级 ID 和新容量均为正数，再开启事务，用 `SELECT capacity FROM teaching_class WHERE id = ? FOR UPDATE` 锁住目标班并取得现有容量。若 A 的操作还需锁定某条选课记录，须在取得教学班锁后再锁该记录。
+2. C 在持锁连接上统计该班 `status='ENROLLED'` 的记录。新容量须大于或等于当前有效人数，因此有 1 人的班允许缩容到 1。
+3. 人数校验通过后，如果容量没有变化，直接提交；有变化时才更新，并检查影响行数恰好为 1 后提交。事务内找不到班级、人数校验失败或执行异常时回滚。
 
 名单与人数只包含 `ENROLLED`；`WITHDRAWN` 记录保留在库中。分组统计按学期和课程汇总有效选课。已出成绩人数仅计 `score IS NOT NULL`，0 分计入，60 分及格。平均分和及格率均以已出成绩记录为基础，零分母时返回 `NULL`，菜单可显示“暂无成绩”。保留零选课班时，在 `LEFT JOIN` 的连接条件中过滤有效状态并计数 `enrollment.id`。
 
@@ -52,6 +52,6 @@ C 已提供 `edu.project.teaching.TeachingMenu` 的公共无参构造器和实�
 |---|---|---|
 | A | 教学班外键和编号、有效选课定义、选退课及录分与调容量的锁顺序 | 待确认 |
 | B | 教师与课程编号及外键类型、连接生命周期、主菜单调用方式 | 已确认。[B 本人的 PR 记录](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) |
-| C | 两张表的最小结构、种子与脚本顺序、容量事务和统计口径 | 待确认 |
+| C | 两张表的最小结构、种子与脚本顺序、容量事务和统计口径 | 已确认，程序与统一 SQL 版本 `9b932c5`。[C 的确认记录](../docs/项目进度记录.md#成员-c-确认记录) |
 
 正式确认由各成员在 PR 审核或共享基线中留痕。2026-12-02 的技术验证已覆盖最后一个名额、选课与缩容竞争和 JDK 17 正式主菜单接入，各成员可查阅实测结果后确认。[项目进度记录](../docs/项目进度记录.md)

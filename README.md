@@ -83,7 +83,7 @@ mysql -u lab_user -p -e "CREATE DATABASE member_c_test_local01 CHARACTER SET utf
 | C 模块设计与正式六表实验 | [需求与验收样例](docs/member-c/01_需求分析.md) · [局部 E-R 图](docs/member-c/02_概念设计.md) · [规范化分析](docs/member-c/03_逻辑设计与规范化.md) · [全组实验报告](docs/integration/高校选课系统实验报告.pdf) |
 | 共享接口 | [集成基线](contracts/integration-baseline.md) · [A 接口](contracts/student-enrollment.md) · [B 接口](contracts/teacher-course.md) · [C 接口](contracts/semester-teaching.md) · [公共 Java 接口](contracts/java-interface.md) · [六表集成交接](contracts/database-integration.md) |
 
-主线已通过 PR #4 合入 A 的边界修复和正式菜单证据。C 分支整合主线后沿用上述统一入口。B 已在 PR #3 核对本人接口、报告及 AI 记录，评审详情与各项进度见[项目进度记录](docs/项目进度记录.md)。
+主线已通过 PR #4 合入 A 的边界修复和正式菜单证据。C 分支整合主线后沿用上述统一入口。B、C 已确认各自的接口、报告及 AI 使用记录，PR #3 待 A 复审。[项目进度记录](docs/项目进度记录.md#成员-c-确认记录)
 
 ## A 的修复与现场验收
 
