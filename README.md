@@ -1,6 +1,6 @@
 # 高校学生选课与成绩管理系统
 
-《数据库系统》课程大作业。学生按教学班选课，教师录入成绩，教务人员维护课程、学期和教学班。三个命令行模块共用一个 Java 入口，使用原生 JDBC 访问六张 MySQL 表。完整实现位于 `member-c/semester-teaching`，实验报告、数据库设计和运行证据见下列入口。[实验报告（PDF）](docs/integration/高校选课系统实验报告.pdf) · [报告排版源文件（HTML）](docs/integration/高校选课系统实验报告.html) · [数据库总览与六表 E-R 图](docs/integration/数据库总览.md) · [项目进度记录](docs/项目进度记录.md)
+《数据库系统》课程大作业。学生按教学班选课，教师录入成绩，教务人员维护课程、学期和教学班。三个命令行模块共用一个 Java 入口，使用原生 JDBC 访问六张 MySQL 表。2026-12-04，PR #3 合入 `main`（`65b52a2`），主线包含三个模块、统一 SQL 和实验报告。[已合并的 PR #3](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3) · [实验报告（PDF）](docs/integration/高校选课系统实验报告.pdf) · [报告排版源文件（HTML）](docs/integration/高校选课系统实验报告.html) · [数据库总览与六表 E-R 图](docs/integration/数据库总览.md) · [项目进度记录](docs/项目进度记录.md)
 
 | 主菜单 | 表 | 可演示的功能 |
 |---|---|---|
@@ -8,14 +8,14 @@
 | 2 · B 教师与课程 | `teacher`、`course` | 教师及课程增删改查、按学分查课、教师教学班、指定学期开课课程 |
 | 3 · C 学期与教学班 | `semester`、`teaching_class` | 学期及教学班增删改查、调整容量、按人数筛班、学生名单、学期课程统计 |
 
-**最新复验（2026-12-04）**：从 `9b932c5` 全新导出源码，在 JDK 17.0.21.1 与 MySQL 8.4.8 上构建成功。正式六表菜单通过 27/27，A 原值更新及空白字段专项通过 5/5，C 集成检查通过 11/11。联合验收清单已核对 13/14 项。[本次复验记录](evidence/member-c/最终集成复验-20261204.txt) · [剩余事项与负责人](docs/项目进度记录.md)
+**最终复验（2026-12-04）** 使用 `9b932c5` 全新导出的源码，在 JDK 17.0.21.1 与 MySQL 8.4.8 上构建成功。正式六表菜单通过 27/27，A 原值更新及空白字段专项通过 5/5，C 集成检查通过 11/11。主线合并提交 `65b52a2` 的应用、测试及 SQL 与该复验版本一致。[最终复验记录](evidence/member-c/最终集成复验-20261204.txt)
 
 ## 从全新检出启动
 
 准备 MySQL Server 与命令行客户端 8.4 LTS、JDK 17、Maven 3.9。将 JDK 17 设置为 `JAVA_HOME`，把 JDK、Maven 和 MySQL 的可执行文件目录加入 `PATH`。`mvn -v` 显示当前用于构建的 JDK，Maven 会按工程配置解析 Connector/J 9.7.0 及运行依赖。
 
 ```powershell
-git clone --branch member-c/semester-teaching https://github.com/Megabytes-MB/Course_Selecting_System.git
+git clone --branch main https://github.com/Megabytes-MB/Course_Selecting_System.git
 cd Course_Selecting_System
 mvn -v
 ```
@@ -58,7 +58,7 @@ java '-Dfile.encoding=UTF-8' "-Ddb.config=$dbConfig" -cp '.\app\target\classes;.
 
 完整种子上，在主菜单输入 `3` 进入 C 模块，选择 `14`，依次输入学期 `1301`、课程 `1201`。两个数据库系统教学班合计 2 条有效选课，2 条已评分，均分 75.00，及格率 50.00%。选择 `13` 并输入班号对应的 ID `2009`，可查看仅有退课记录的空名单。子菜单输入 `0` 返回，主菜单输入 `0` 退出。
 
-## 复现 C 分支的集成检查
+## 在主线复现六表集成检查
 
 集成脚本自行创建正式六表并插入三个模块的数据。先单独创建新的空测试库，例如 `member_c_test_local01`，并让实验账号拥有该库的建表和读写权限。库名须匹配 `member_c_test_[a-zA-Z0-9_]+`，每次完整重跑使用新的空库。可在 cmd 中执行：
 
@@ -79,13 +79,13 @@ mysql -u lab_user -p -e "CREATE DATABASE member_c_test_local01 CHARACTER SET utf
 | 范围 | 文档与证据 |
 |---|---|
 | A 独立模块与历史验证 | [A 模块说明](docs/member-a/README.md) · [测试报告](docs/member-a/04_测试报告.md) · [MySQL、H2 及中文输入证据](evidence/member-a/验证状态.md) |
-| B 独立模块与历史验证 | [B 模块说明](docs/member-b/README.md) · [测试报告](docs/member-b/04_测试报告.md) · [运行截图与历史环境](evidence/member-b/验证状态.md) |
+| B 教师课程与公共 Java 入口 | [B 文档索引](docs/member-b/README.md) · [正式六表 CRUD 与菜单联调记录](docs/member-b/06_正式六表CRUD记录.md) · [独立测试报告](docs/member-b/04_测试报告.md) · [运行截图与历史环境](evidence/member-b/验证状态.md) |
 | C 模块设计与正式六表实验 | [需求与验收样例](docs/member-c/01_需求分析.md) · [局部 E-R 图](docs/member-c/02_概念设计.md) · [规范化分析](docs/member-c/03_逻辑设计与规范化.md) · [全组实验报告](docs/integration/高校选课系统实验报告.pdf) |
 | 共享接口 | [集成基线](contracts/integration-baseline.md) · [A 接口](contracts/student-enrollment.md) · [B 接口](contracts/teacher-course.md) · [C 接口](contracts/semester-teaching.md) · [公共 Java 接口](contracts/java-interface.md) · [六表集成交接](contracts/database-integration.md) |
 
-主线已通过 PR #4 合入 A 的边界修复和正式菜单证据。C 分支整合主线后沿用上述统一入口。B、C 已确认各自的接口、报告及 AI 使用记录，PR #3 待 A 复审。[项目进度记录](docs/项目进度记录.md#成员-c-确认记录)
+A 已完成技术复审并合并 PR #3。B、C 已确认各自的接口、报告及 AI 使用记录。按共享基线，接口确认 2/3，联合清单完成 13/14；A 对本人接口、报告和 AI 评价的明确签认仍待登记。[A 的复审说明](https://api.github.com/repos/Megabytes-MB/Course_Selecting_System/issues/events/38191054429) · [B 的确认](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) · [C 的确认](docs/项目进度记录.md#成员-c-确认记录) · [联合验收清单](contracts/integration-baseline.md#12-联合测试和完成标准)
 
-## A 的修复与现场验收
+## 12 月 2 日的修复与现场验收
 
 主线 `a8bdb90` 已包含 A 的修复 `98c1269`。启用 `useAffectedRows=true` 时，学生资料和成绩可按原值重复保存。C 在 `9b932c5` 同步了学生学号、姓名和专业的三个非空白约束。12 月 2 日 A 的 H2 独立回归通过 18 组，MySQL 8.0.46 专项回归通过 5 组。[修复与复现说明](docs/member-a/07_PR3边界修复记录.md)
 

@@ -1,8 +1,7 @@
 # 高校选课系统三模块集成基线
 
 版本：1.0  
-状态：团队开发基线，B、C开始实现前应完成确认  
-适用分支：`member-a/student-enrollment`、`member-b/teacher-course`、`member-c/semester-teaching`及后续集成分支
+适用范围：`main` 及三个成员分支。A、B、C 的正式实现已通过 PR #3 完成主线集成；成员签认见第 2 节。[合并记录](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3)
 
 ## 1 文档目的与效力
 
@@ -24,7 +23,7 @@
 
 | 角色 | 必须确认的内容 | 确认结果 |
 |---|---|---|
-| A | `student`、`enrollment`字段，状态语义，选退课与成绩事务 | 待确认。A 已[要求修改并复验](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#pullrequestreview-6155551753)，待本人复审。 |
+| A | `student`、`enrollment`字段，状态语义，选退课与成绩事务 | 技术复审完成，A 已合并 PR #3。此栏待 A 明确确认上述接口范围。[A 的复审说明](https://api.github.com/repos/Megabytes-MB/Course_Selecting_System/issues/events/38191054429) |
 | B | `teacher`、`course`最小字段，公共Java工程、`DBUtil`和`Main`接口 | 已确认。[B 本人在 PR #3 的确认记录](https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850) |
 | C | `semester`、`teaching_class`最小字段，编号，容量锁协议和集成顺序 | 已确认。[2026-12-04 成员 C 确认记录](../docs/项目进度记录.md#成员-c-确认记录) |
 
@@ -340,4 +339,4 @@ B、C不得重命名这些列。
 
 本版本不实现登录鉴权、自动排课、先修课检查、时间冲突检查、同一课程不同教学班排他和完整选退事件历史。三人不得在报告中声称这些功能已经实现。
 
-当前A模块已经按本文档中的`student`、`enrollment`、状态、统计和锁规则实现。B、C应先确认最小字段和事务协议，再开始写跨模块SQL。A用于独立测试的`course`和`teaching_class`只是夹具，不能作为B、C正式实现。
+主线联合验收使用 A、B、C 各自交付的正式六表。A 的独立测试使用精简的 `course` 和 `teaching_class` 夹具；重现跨模块查询和事务时，按统一建表和初始化顺序准备数据库。[脚本与顺序](../database/run-order.md) · [正式六表复验记录](../evidence/member-c/最终集成复验-20261204.txt)

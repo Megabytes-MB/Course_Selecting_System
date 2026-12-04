@@ -4,14 +4,14 @@
 figure{margin:3mm 0}figure img{display:block;margin:0 auto;max-width:100%;object-fit:contain}figcaption{font-size:8.6pt;line-height:1.5;color:#49656a;margin-top:1.5mm}.note{border-left:3px solid #307b70;padding:2.2mm 3.7mm;background:#f0f5f3;margin:3mm 0}code{font-family:Consolas,"Microsoft YaHei",monospace;font-size:.94em}pre{margin:2mm 0 3mm;background:#eef3f4;color:#183e48;padding:3mm 4mm;white-space:pre-wrap;font:9.5pt/1.55 Consolas,"Microsoft YaHei",monospace}.meta{color:#4a656a;font-size:10pt}.tight td,.tight th{padding:1.6mm 2.5mm}.small{font-size:9.2pt}.steps{padding-left:6mm;margin:2mm 0 3mm}.steps li{padding-left:1mm;margin-bottom:1.3mm}strong{color:#184a4c}
 </style><body>
 <section class="sheet"><header><span>数据库系统　课程实验报告</span><span>2026 年 12 月 4 日</span></header>
-<h1>高校学生选课与成绩管理系统</h1><p class="meta">学期与教学班模块实现及三模块集成实验　｜　成员 C 分支</p>
+<h1>高校学生选课与成绩管理系统</h1><p class="meta">学期与教学班模块实现及三模块集成实验　｜　主线交付</p>
 <div class="metric"><div><b>6 张 / 60 条</b><span>正式数据表与初始化记录</span></div><div><b>10 条</b><span>统一 SQL 的业务查询</span></div><div><b>11 / 11</b><span>正式六表集成检查通过</span></div></div>
 <h3>实验目的</h3><p>把学生、选课、教师、课程、学期和教学班连接为一套可运行的数据库应用。重点验证两个问题：同一门课开多个班时，成绩统计能否按有效选课准确汇总；学生争抢名额或教务人员同时缩容时，能否始终保证已选人数不超过容量。</p>
 <h3>实验范围与分工</h3><table><tr><th style="width:17%">成员</th><th style="width:28%">负责数据</th><th>通过公共入口可执行的操作</th></tr>
 <tr><td>A　学生</td><td>学生、选课</td><td>维护学生信息，选课、退课、录分，查询选课明细和个人成绩单。</td></tr>
 <tr><td>B　课程</td><td>教师、课程</td><td>维护教师和课程，按学分、教师及学期查询；提供 Maven 工程、公共连接和主菜单。</td></tr>
 <tr><td>C　教学</td><td>学期、教学班</td><td>维护学期与教学班，调整容量，查询班级名单与课程统计；汇总六表脚本和集成证据。</td></tr></table>
-<h3>实验环境与版本</h3><p>C 分支同步主线 <code>9026b1d</code> 后，在 Windows 11、JDK 17.0.21.1、Maven 3.9.16、MySQL 8.4.8 和 Connector/J 9.7.0 下完成首轮集成验证（<code>088a508</code>）。本轮程序与统一 SQL 版本为 <code>9b932c5</code>，包含主线 <code>a8bdb90</code> 中 A 的修复和正式菜单验收资料，以及 B 的目标环境验收记录 <code>d275a95</code>。</p>
+<h3>集成状态与实验版本</h3><p>2026 年 12 月 4 日 16:16（北京时间），A 完成技术复审，将 <a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3">PR #3</a> 合入 <code>main</code>（<code>65b52a2</code>）。该提交的应用、测试和 SQL 与最终复验版本 <code>9b932c5</code> 一致，包含 A 的修复和 B 的正式六表验收材料。最终复验使用 JDK 17.0.21.1、Maven 3.9.16、MySQL 8.4.8 和 Connector/J 9.7.0。第 4 页另保留首轮版本 <code>088a508</code> 的并发实测。</p>
 <div class="note">最终实测：学期 1301 的“数据库系统”有两条有效选课，两人均已出分，均分 75.00、及格率 50.00%。争抢最后名额的两个请求只有一个成功。</div>
 <div class="foot"><span>高校学生选课与成绩管理系统</span><span>1 / 5</span></div></section>
 <section class="sheet"><header><span>数据库系统　课程实验报告</span><span>数据设计</span></header>
@@ -50,11 +50,11 @@ SELECT COUNT(*) FROM enrollment
 <p>最终版本的正式 A/B 菜单验收 27/27、A 边界专项 5/5、C 集成检查 11/11；另在独立库通过 A 模块 18/18、B 模块 24/24。运行证据见 <code>evidence/member-c/最终集成复验-20261204.txt</code>。</p>
 <div class="foot"><span>用例与证据　tests/member-c/　·　evidence/member-c/</span><span>4 / 5</span></div></section>
 <section class="sheet"><header><span>数据库系统　课程实验报告</span><span>复现与结论</span></header><h2>复现实验与交付结论</h2>
-<ol class="steps"><li>检出 <code>member-c/semester-teaching</code>，新建 utf8mb4 实验库，依次执行 <code>database/create_tables.sql</code>、<code>insert_data.sql</code> 和 <code>query.sql</code>。</li><li>复制工程的数据库配置示例，填写实验库连接；使用 JDK 17 运行 <code>mvn -f app/pom.xml package</code>，以 <code>edu.project.Main</code> 启动三个菜单。完整 classpath 与命令见仓库根 README。</li><li>另外新建 <code>member_c_test_</code> 开头的空库，用其私有配置运行 <code>tests/member-c/run-checks.ps1 -ConfigPath &lt;配置文件&gt;</code>。该脚本自行执行八个正式分模块脚本。</li></ol>
+<ol class="steps"><li>检出 <code>main</code>（本报告的合并提交为 <code>65b52a2</code>）。新建 utf8mb4 实验库，在 <code>database/</code> 下依次执行 <code>create_tables.sql</code>、<code>insert_data.sql</code> 和 <code>query.sql</code>。</li><li>复制工程的数据库配置示例，填写实验库连接；使用 JDK 17 运行 <code>mvn -f app/pom.xml package</code>，以 <code>edu.project.Main</code> 启动三个菜单。完整 classpath 与命令见仓库根 README。</li><li>另外新建 <code>member_c_test_</code> 开头的空库，用其私有配置运行 <code>tests/member-c/run-checks.ps1 -ConfigPath &lt;配置文件&gt;</code>。该脚本自行执行八个正式分模块脚本。</li></ol>
 <figure><img style="width:114mm;height:60mm" src="../../evidence/member-c/01-六表初始化.png"><figcaption>图 3　MySQL 对统一脚本的导入结果。六表各 10 行，选课状态为有效 9、退课 1。</figcaption></figure>
 <h3>正式菜单与目标环境验收</h3><table class="tight"><tr><th style="width:23%">来源与环境</th><th>实测结果与证据</th></tr>
-<tr><td>A/B · 主线验收<br>MySQL 8.0.46</td><td>两模块正式菜单合计 27/27，含学生增删改查、选退重选、成绩录改及成绩单。留存 8 张运行截图，A06 的中文由本人键入，另经独立连接读回。见 <code>evidence/integration/</code>。</td></tr>
+<tr><td>A/B · 正式菜单<br>MySQL 8.0.46</td><td>在 <code>36ba5ab</code> 上通过 27/27，含学生增删改查、选退重选、成绩录改及成绩单。留存 8 张运行截图，A06 的中文由本人键入，另经独立连接读回。见 <code>evidence/integration/</code>。</td></tr>
 <tr><td>B · 专用空库<br>MySQL 8.4.7</td><td>教师、课程各自完成增删改查，6 项独立断言通过，原有两表各 10 行均一致。另核对两条教学班外键、共享输入及三个菜单。B 独立夹具回归为 24/24。见 <code>evidence/member-b/</code>。</td></tr></table>
 <h3>边界修复与 AI 记录</h3><p>A 的 <code>98c1269</code> 修正了原值更新学生和重复录入同分时的处理，并用非空白字符约束保护学号、姓名与专业。A 的 H2 回归 18/18、MySQL 专项检查 5/5 通过。C 的 AI 记录保留同值更新误判及拆分跨模块连接依赖两例，详见 <code>ai-records/member-c/</code>。</p>
-<div class="note">B、C 已分别确认各自的接口、报告内容和 AI 使用记录。C 的确认覆盖程序与统一 SQL <code>9b932c5</code> 及报告版本 <code>fa45ad2</code>，已记入项目进度。A 待复审并确认本人材料。<a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850">B 的确认</a> · <a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#pullrequestreview-6155551753">A 的评审</a></div>
+<div class="note">A 已完成技术复审并合并 PR #3。B、C 已确认各自的接口、报告和 AI 使用记录。C 确认的程序及 SQL 为 <code>9b932c5</code>，报告技术版为 <code>fa45ad2</code>。A 对本人接口、报告及 AI 使用记录的书面确认仍待补充。<a href="https://api.github.com/repos/Megabytes-MB/Course_Selecting_System/issues/events/38191054429">A 的技术复审</a> · <a href="https://github.com/Megabytes-MB/Course_Selecting_System/pull/3#issuecomment-7346955850">B 的确认</a></div>
 <div class="foot"><span>项目进度　docs/项目进度记录.md</span><span>5 / 5</span></div></section></body></html>
